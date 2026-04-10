@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+.vercel
+
+# Environment & secrets (örnek şablonu tut: .env.example)
+.env
+.env.*
+!.env.example
+
+# Foundry (contracts)
+contracts/cache/
+contracts/out/
+contracts/broadcast/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tool caches
+*.tsbuildinfo
+.eslintcache
+.turbo
+
+# Test / coverage
+coverage/
+
+# Büyük yerel veri / dökümler (kökte isteğe bağlı klasör)
+/data/
