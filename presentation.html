@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PayRoute — Enterprise dApp Payment Gateway</title>
+  <title>PayRoute - Gasless Multisig x402 Payments on Stellar</title>
   <style>
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -23,796 +23,426 @@
       height: 100vh;
     }
 
-    /* ── Progress bar ── */
+    /* Progress bar */
     #progress {
       position: fixed; top: 0; left: 0; height: 3px;
       background: linear-gradient(90deg, var(--sky), var(--violet));
       transition: width .4s ease; z-index: 200;
     }
 
-    /* ── Corner badge ── */
-    #badge {
-      position: fixed; top: 22px; right: 28px;
-      font-size: 11px; font-family: monospace;
-      color: rgba(255,255,255,.22); z-index: 200;
-    }
-    #kbd {
-      position: fixed; top: 22px; left: 28px;
-      font-size: 11px; color: rgba(255,255,255,.18); z-index: 200;
-    }
+    /* Corner badges */
+    #badge { position: fixed; top: 22px; right: 28px; font-size: 11px; font-family: monospace; color: rgba(255,255,255,.22); z-index: 200; }
+    #kbd   { position: fixed; top: 22px; left: 28px; font-size: 11px; color: rgba(255,255,255,.18); z-index: 200; }
 
-    /* ── Background orbs ── */
-    .orb {
-      position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
-    }
-    .orb-a { width: 700px; height: 700px; top: -260px; left: -260px;
-      background: radial-gradient(circle, rgba(14,165,233,.07) 0%, transparent 65%); }
-    .orb-b { width: 600px; height: 600px; bottom: -200px; right: -200px;
-      background: radial-gradient(circle, rgba(139,92,246,.07) 0%, transparent 65%); }
+    /* Background orbs */
+    .orb { position: fixed; border-radius: 50%; pointer-events: none; z-index: 0; }
+    .orb-a { width: 700px; height: 700px; top: -260px; left: -260px; background: radial-gradient(circle, rgba(14,165,233,.07) 0%, transparent 65%); }
+    .orb-b { width: 600px; height: 600px; bottom: -200px; right: -200px; background: radial-gradient(circle, rgba(139,92,246,.07) 0%, transparent 65%); }
 
-    /* ── Slide deck ── */
+    /* Slide deck */
     .deck { width: 100%; height: 100vh; position: relative; }
     .slide {
       position: absolute; inset: 0;
-      display: flex; flex-direction: column;
-      justify-content: center; align-items: center;
-      padding: 56px 80px;
-      opacity: 0; pointer-events: none;
-      transition: opacity .38s ease;
-      z-index: 1;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 56px 80px; opacity: 0; pointer-events: none;
+      transition: opacity .38s ease; z-index: 1;
     }
     .slide.active { opacity: 1; pointer-events: all; }
 
-    /* ── Nav pill ── */
+    /* Nav pill */
     .nav {
       position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
       display: flex; align-items: center; gap: 18px;
       background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1);
-      border-radius: 50px; padding: 10px 22px;
-      backdrop-filter: blur(14px); z-index: 200;
+      border-radius: 50px; padding: 10px 22px; backdrop-filter: blur(14px); z-index: 200;
     }
-    .nav button {
-      background: none; border: none; color: rgba(255,255,255,.55);
-      font-size: 18px; cursor: pointer; padding: 2px 10px;
-      border-radius: 8px; transition: all .18s;
-    }
+    .nav button { background: none; border: none; color: rgba(255,255,255,.55); font-size: 18px; cursor: pointer; padding: 2px 10px; border-radius: 8px; transition: all .18s; }
     .nav button:hover { color: #fff; background: rgba(255,255,255,.08); }
     .nav button:disabled { opacity: .2; cursor: default; }
     #counter { font-size: 12px; color: rgba(255,255,255,.38); font-variant-numeric: tabular-nums; min-width: 46px; text-align: center; }
 
-    /* ── Layout helpers ── */
-    .content  { width: 100%; max-width: 1120px; }
-    .grid-2   { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; }
-    .grid-3   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; width: 100%; }
-    .col      { display: flex; flex-direction: column; gap: 14px; }
+    /* Save as PDF button */
+    .pdf-btn {
+      position: fixed; bottom: 34px; right: 28px; z-index: 200;
+      background: rgba(56,189,248,.1); border: 1px solid rgba(56,189,248,.3);
+      color: var(--sky); font-size: 12px; font-family: monospace; letter-spacing: .04em;
+      padding: 9px 16px; border-radius: 50px; cursor: pointer; transition: all .18s;
+    }
+    .pdf-btn:hover { background: rgba(56,189,248,.18); }
 
-    /* ── Typography ── */
+    /* Layout helpers */
+    .content { width: 100%; max-width: 1120px; }
+    .grid-2  { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; width: 100%; }
+    .grid-3  { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; width: 100%; }
+    .grid-4  { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; width: 100%; }
+    .col     { display: flex; flex-direction: column; gap: 14px; }
+
+    /* Typography */
     h1 { font-size: 56px; font-weight: 800; line-height: 1.08; letter-spacing: -.5px; }
     h2 { font-size: 38px; font-weight: 700; line-height: 1.2; margin-bottom: 28px; }
     h3 { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
     p  { font-size: 16px; line-height: 1.75; color: rgba(255,255,255,.6); }
     .sub { font-size: 20px; color: rgba(255,255,255,.45); margin-top: 12px; line-height: 1.5; }
-    .label {
-      font-size: 10px; font-family: monospace; letter-spacing: .14em;
-      text-transform: uppercase; color: rgba(255,255,255,.22); margin-bottom: 10px;
-    }
+    .label { font-size: 10px; font-family: monospace; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.22); margin-bottom: 10px; }
 
-    /* ── Tags / Pills ── */
-    .tag {
-      display: inline-block; font-size: 11px; font-family: monospace;
-      padding: 3px 10px; border-radius: 20px; margin: 3px;
-    }
+    /* Tags */
+    .tag { display: inline-block; font-size: 11px; font-family: monospace; padding: 3px 10px; border-radius: 20px; margin: 3px; }
     .t-sky    { color: var(--sky);    background: rgba(56,189,248,.1);  border: 1px solid rgba(56,189,248,.22);  }
     .t-violet { color: var(--violet); background: rgba(167,139,250,.1); border: 1px solid rgba(167,139,250,.22); }
     .t-green  { color: var(--green);  background: rgba(52,211,153,.1);  border: 1px solid rgba(52,211,153,.22);  }
     .t-yellow { color: var(--yellow); background: rgba(251,191,36,.1);  border: 1px solid rgba(251,191,36,.22);  }
     .t-red    { color: var(--red);    background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.22); }
 
-    /* ── Glass card ── */
-    .glass {
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 14px; padding: 22px 24px;
-    }
+    /* Glass card */
+    .glass { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); border-radius: 14px; padding: 22px 24px; }
     .glass-sky    { border-color: rgba(56,189,248,.2);  background: rgba(56,189,248,.04);  }
     .glass-violet { border-color: rgba(167,139,250,.2); background: rgba(167,139,250,.04); }
     .glass-green  { border-color: rgba(52,211,153,.2);  background: rgba(52,211,153,.04);  }
 
-    /* ── Code block ── */
+    /* Code block */
     pre {
       font-family: 'Cascadia Code','Fira Code','JetBrains Mono',monospace;
-      font-size: 13px; line-height: 1.75;
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(255,255,255,.07);
-      border-radius: 12px; padding: 20px 22px;
+      font-size: 13px; line-height: 1.75; background: rgba(255,255,255,.04);
+      border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 20px 22px;
       color: rgba(255,255,255,.78); white-space: pre; overflow: auto;
     }
-    pre.bare { background: none; border: none; padding: 0; }
-    .cm { color: rgba(255,255,255,.3); }
-    .ck { color: #93c5fd; }
-    .cs { color: #86efac; }
-    .cn { color: #c4b5fd; }
-    .ch { color: #34d399; }
-    .ce { color: #f87171; }
+    .cm { color: rgba(255,255,255,.3); } .ck { color: #93c5fd; } .cs { color: #86efac; }
+    .cn { color: #c4b5fd; } .ch { color: #34d399; } .ce { color: #f87171; }
 
-    /* ── Flow diagram ── */
+    /* Flow diagram */
     .flow { display: flex; flex-direction: column; align-items: center; width: 100%; }
-    .flow-box {
-      width: 100%; padding: 14px 20px; border-radius: 12px;
-      text-align: center; font-size: 14px; font-weight: 600;
-    }
-    .flow-arrow { font-size: 20px; color: rgba(255,255,255,.22); line-height: 1; margin: 3px 0; }
-    .flow-sub   { font-size: 11px; font-family: monospace; color: rgba(255,255,255,.3); margin: -1px 0 2px; }
-    .flow-row   { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; width: 100%; }
-    .flow-mini  {
-      padding: 12px 8px; border-radius: 10px; text-align: center;
-      font-size: 12px; font-weight: 500; line-height: 1.4;
-    }
+    .flow-box { width: 100%; padding: 14px 20px; border-radius: 12px; text-align: center; font-size: 14px; font-weight: 600; }
+    .flow-arrow { font-size: 20px; color: rgba(255,255,255,.22); line-height: 1; margin: 4px 0; }
+    .flow-sub { font-size: 11px; font-family: monospace; color: rgba(255,255,255,.3); margin: -1px 0 2px; }
 
-    /* ── Problem list ── */
+    /* Problem list */
     .plist { list-style: none; width: 100%; }
-    .plist li {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.05);
-      font-size: 16px; color: rgba(255,255,255,.68);
-    }
+    .plist li { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 16px; color: rgba(255,255,255,.68); }
     .plist li:last-child { border-bottom: none; }
     .ico { font-size: 20px; flex-shrink: 0; margin-top: 2px; }
 
-    /* ── Feature row ── */
-    .feat {
-      display: flex; align-items: center; gap: 14px;
-      padding: 14px 18px; border-radius: 12px;
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
-    }
+    /* Feature row */
+    .feat { display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
     .feat-ico { font-size: 26px; flex-shrink: 0; }
-    .feat-title  { font-size: 14px; font-weight: 600; }
-    .feat-desc   { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 2px; }
+    .feat-title { font-size: 14px; font-weight: 600; }
+    .feat-desc { font-size: 12px; color: rgba(255,255,255,.4); margin-top: 2px; }
 
-    /* ── Comparison table ── */
+    /* Comparison table */
     table { width: 100%; border-collapse: collapse; }
-    thead th {
-      padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600;
-      color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .06em;
-      border-bottom: 1px solid rgba(255,255,255,.08);
-    }
-    tbody td {
-      padding: 13px 16px; font-size: 14px;
-      border-bottom: 1px solid rgba(255,255,255,.05);
-      color: rgba(255,255,255,.72);
-    }
+    thead th { padding: 12px 16px; text-align: left; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.35); text-transform: uppercase; letter-spacing: .06em; border-bottom: 1px solid rgba(255,255,255,.08); }
+    tbody td { padding: 13px 16px; font-size: 14px; border-bottom: 1px solid rgba(255,255,255,.05); color: rgba(255,255,255,.72); }
     tbody tr:last-child td { border-bottom: none; }
     td:first-child { color: rgba(255,255,255,.4); font-size: 12px; }
-    .chk { color: var(--green); font-weight: 700; }
-    .crs { color: var(--red); }
 
-    /* ── Tech pill ── */
-    .tpill {
-      padding: 7px 14px; border-radius: 50px; font-size: 12px;
-      font-weight: 500; font-family: monospace;
-    }
-
-    /* ── Stat card ── */
-    .stat { padding: 22px; border-radius: 14px; text-align: center;
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
-    .stat-v { font-size: 34px; font-weight: 800; margin-bottom: 4px; }
+    /* Stat card */
+    .stat { padding: 22px; border-radius: 14px; text-align: center; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+    .stat-v { font-size: 30px; font-weight: 800; margin-bottom: 4px; }
     .stat-l { font-size: 12px; color: rgba(255,255,255,.38); }
 
-    /* ── Dot indicator ── */
-    .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    /* Cover logo */
+    .logo-box { width: 76px; height: 76px; border-radius: 22px; background: linear-gradient(135deg, #0ea5e9, #8b5cf6); display: flex; align-items: center; justify-content: center; font-size: 38px; margin-bottom: 30px; box-shadow: 0 0 80px rgba(14,165,233,.28), 0 0 140px rgba(139,92,246,.14); }
 
-    /* ── Cover logo ── */
-    .logo-box {
-      width: 76px; height: 76px; border-radius: 22px;
-      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 38px; margin-bottom: 30px;
-      box-shadow: 0 0 80px rgba(14,165,233,.28), 0 0 140px rgba(139,92,246,.14);
-    }
+    /* Roadmap item */
+    .ritem { display: flex; gap: 16px; align-items: flex-start; padding: 14px 18px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+    .ritem-badge { padding: 3px 10px; border-radius: 20px; font-size: 10px; font-family: monospace; font-weight: 600; flex-shrink: 0; margin-top: 2px; }
+    .badge-now  { background: rgba(52,211,153,.15); color: var(--green);  border: 1px solid rgba(52,211,153,.25); }
+    .badge-wip  { background: rgba(251,191,36,.15);  color: var(--yellow); border: 1px solid rgba(251,191,36,.25);  }
+    .badge-next { background: rgba(167,139,250,.15); color: var(--violet); border: 1px solid rgba(167,139,250,.25); }
 
-    /* ── Roadmap item ── */
-    .ritem {
-      display: flex; gap: 16px; align-items: flex-start;
-      padding: 14px 18px; border-radius: 12px;
-      background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07);
+    /* Status chip */
+    .status { display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-family: monospace; color: var(--yellow); background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.25); padding: 4px 12px; border-radius: 20px; }
+    .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--yellow); }
+
+    /* Timeline week */
+    .week { padding: 16px 18px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.07); }
+    .week-k { font-size: 11px; font-family: monospace; color: var(--sky); margin-bottom: 8px; }
+    .week-t { font-size: 13px; font-weight: 600; line-height: 1.4; }
+    .week-o { font-size: 11px; color: rgba(255,255,255,.4); margin-top: 8px; line-height: 1.5; }
+
+    /* Print: stack all slides into a multi-page PDF */
+    @media print {
+      body { overflow: visible; height: auto; background: #060608; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck { height: auto; }
+      .slide { position: relative; inset: auto; opacity: 1 !important; pointer-events: all; page-break-after: always; min-height: 100vh; }
+      .nav, .pdf-btn, #progress, #badge, #kbd, .orb { display: none !important; }
     }
-    .ritem-badge {
-      padding: 3px 10px; border-radius: 20px; font-size: 10px;
-      font-family: monospace; font-weight: 600; flex-shrink: 0; margin-top: 2px;
-    }
-    .badge-done   { background: rgba(52,211,153,.15); color: var(--green);  border: 1px solid rgba(52,211,153,.25); }
-    .badge-wip    { background: rgba(251,191,36,.15);  color: var(--yellow); border: 1px solid rgba(251,191,36,.25);  }
-    .badge-next   { background: rgba(167,139,250,.15); color: var(--violet); border: 1px solid rgba(167,139,250,.25); }
   </style>
 </head>
 <body>
+  <div id="progress"></div>
+  <div id="kbd">use arrow keys</div>
+  <div id="badge">1 / 10</div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
 
-<div class="orb orb-a"></div>
-<div class="orb orb-b"></div>
-<div id="progress"></div>
-<div id="badge">1 / 10</div>
-<div id="kbd">← → arrow keys</div>
+  <div class="deck">
 
-<div class="deck" id="deck">
-
-  <!-- ══ SLIDE 1 — Cover ══ -->
-  <div class="slide active" id="s1">
-    <div class="logo-box">⚡</div>
-    <h1 style="text-align:center">Pay<span style="color:var(--sky)">Route</span></h1>
-    <p class="sub" style="text-align:center">
-      Enterprise dApp Payment Gateway<br/>
-      <span style="color:rgba(255,255,255,.28)">Safe Multisig · x402 Protocol · ERC-8004 Identity · EigenCloud</span>
-    </p>
-    <div style="display:flex; gap:8px; margin-top:30px; flex-wrap:wrap; justify-content:center;">
-      <span class="tag t-sky">x402 V2</span>
-      <span class="tag t-violet">ERC-8004</span>
-      <span class="tag t-green">EigenCloud</span>
-      <span class="tag t-yellow">Gasless USDC</span>
-      <span class="tag t-violet">Safe Multisig</span>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 2 — The Problem ══ -->
-  <div class="slide" id="s2">
-    <div class="content">
-      <div class="label">The Problem</div>
-      <h2>How does a company pay for dApps?</h2>
-      <div class="grid-2" style="align-items:start; gap:32px;">
-        <div>
-          <p style="margin-bottom:18px; font-size:15px;">
-            A 50-person company wants to use EigenCloud AI compute, DeFi protocols, and Web3 services. Here's what happens today:
-          </p>
-          <ul class="plist">
-            <li><span class="ico">👛</span> Each employee uses a personal wallet — nothing belongs to the company</li>
-            <li><span class="ico">⛽</span> Every transaction requires ETH for gas — USDC isn't enough</li>
-            <li><span class="ico">📊</span> No audit trail — who spent what, when, on what?</li>
-            <li><span class="ico">🔐</span> Large payments need Safe signatures — manually collected, painfully slow</li>
-            <li><span class="ico">🚫</span> No corporate Web3 payment infrastructure exists</li>
-          </ul>
-        </div>
-        <div class="glass" style="padding:26px;">
-          <div class="label" style="margin-bottom:14px;">Real scenario</div>
-          <pre class="bare" style="font-size:13px; color:rgba(255,255,255,.7); line-height:1.9;">CFO: "We need to pay EigenCloud $2"
-
-<span class="ce">✗</span>  Which employee's wallet sends it?
-<span class="ce">✗</span>  Send ETH for gas first
-<span class="ce">✗</span>  Find 3 signers, coordinate approvals
-<span class="ce">✗</span>  Was it sent? Who approved it?
-<span class="ce">✗</span>  How does accounting record this?
-<span class="ce">✗</span>  Can employees abuse spending limits?</pre>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 3 — The Solution ══ -->
-  <div class="slide" id="s3">
-    <div class="content" style="display:flex; gap:48px; align-items:center;">
-      <div style="flex:1.1; display:flex; flex-direction:column; gap:12px;">
-        <div class="label">The Solution</div>
-        <h2 style="margin-bottom:16px;">PayRoute Gateway</h2>
-        <p style="margin-bottom:20px; font-size:15px;">
-          A single gateway that lets any company pay any x402-compatible dApp — from its Safe multisig treasury — with zero gas and a full on-chain audit trail.
+    <!-- SLIDE 1 - Title -->
+    <div class="slide active" id="s1">
+      <div style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+        <div class="logo-box">&#9889;</div>
+        <h1>PayRoute</h1>
+        <div class="sub" style="font-size:23px; color:rgba(255,255,255,.62); margin-top:14px;">Gasless multisig x402 payments on Stellar</div>
+        <p style="max-width:680px; margin-top:18px; font-size:17px;">
+          Corporate treasuries pay any dApp or AI service. No gas. Multisig-controlled.
         </p>
-        <div class="feat">
-          <span class="feat-ico">⚡</span>
-          <div><div class="feat-title">Gasless</div><div class="feat-desc">EIP-3009 off-chain signature — Coinbase facilitator pays the gas</div></div>
+        <div style="margin-top:26px;">
+          <span class="tag t-sky">x402 v2</span>
+          <span class="tag t-violet">Soroban auth entries</span>
+          <span class="tag t-green">SEP-41 USDC</span>
+          <span class="tag t-yellow">OpenZeppelin Smart Account</span>
         </div>
-        <div class="feat">
-          <span class="feat-ico">🔍</span>
-          <div><div class="feat-title">Fully Auditable</div><div class="feat-desc">Every payment tagged with ERC-8004 corporate identity on-chain</div></div>
-        </div>
-        <div class="feat">
-          <span class="feat-ico">🛡️</span>
-          <div><div class="feat-title">Policy-Enforced</div><div class="feat-desc">Spending limits and Safe thresholds live in a smart contract — immutable</div></div>
-        </div>
-        <div class="feat">
-          <span class="feat-ico">🔌</span>
-          <div><div class="feat-title">Open Standard</div><div class="feat-desc">Any dApp that speaks x402 can receive corporate payments instantly</div></div>
+        <div style="margin-top:40px; font-size:13px; color:rgba(255,255,255,.32); font-family:monospace;">
+          Stellar Turkiye Instaward &nbsp;&middot;&nbsp; ETHGlobal Lisbon 2026
         </div>
       </div>
-      <div style="flex:0.9;">
-        <div class="flow" style="gap:0;">
-          <div class="flow-box glass-violet" style="color:#c4b5fd;">
-            🏦 &nbsp;Company Treasury<br/><span style="font-weight:400; font-size:12px; opacity:.65;">Safe Multisig (3-of-5)</span>
-          </div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-sub">ERC-8004 Corporate Agent Identity</div>
-          <div class="flow-box glass-sky" style="color:#7dd3fc;">
-            ⚡ &nbsp;PayRoute Gateway<br/><span style="font-weight:400; font-size:12px; opacity:.65;">x402 + EIP-3009 + Coinbase facilitator</span>
-          </div>
-          <div class="flow-arrow">↓</div>
-          <div class="flow-sub">Gasless USDC transfer on Base</div>
-          <div class="flow-row">
-            <div class="flow-mini glass-green" style="color:#6ee7b7;">⚡ EigenCloud<br/>AI Compute</div>
-            <div class="flow-mini glass-sky" style="color:#7dd3fc;">🔄 DeFi<br/>Protocol</div>
-            <div class="flow-mini" style="background:rgba(251,191,36,.08); border:1px solid rgba(251,191,36,.18); color:#fde68a;">🎮 Web3<br/>Game</div>
+    </div>
+
+    <!-- SLIDE 2 - Problem -->
+    <div class="slide" id="s2">
+      <div class="content">
+        <div class="label">The Problem</div>
+        <h2>How does a company pay a dApp or AI service?</h2>
+        <div class="grid-2" style="align-items:start;">
+          <ul class="plist">
+            <li><span class="ico">&#9981;</span><span>Each user must hold native gas on every chain. Holding USDC is not enough.</span></li>
+            <li><span class="ico">&#128274;</span><span>Multisig approvals are manual and slow, collected over chat out of band.</span></li>
+            <li><span class="ico">&#129302;</span><span>There is no per-request payment rail suited to machine and agent consumption.</span></li>
+            <li><span class="ico">&#128100;</span><span>Employees pay from personal wallets. No corporate audit trail.</span></li>
+          </ul>
+          <div class="glass glass-violet">
+            <h3 style="color:var(--violet);">The gap on Stellar today</h3>
+            <p style="font-size:15px;">
+              There is no corporate-grade, multisig-gated, gasless x402 payment flow
+              demonstrated end to end on Stellar testnet. PayRoute closes that gap.
+            </p>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ══ SLIDE 4 — x402 Protocol ══ -->
-  <div class="slide" id="s4">
-    <div class="content">
-      <div class="label">Technical — Protocol</div>
-      <h2>x402: HTTP Payment Protocol</h2>
-      <div class="grid-2" style="gap:28px; align-items:start;">
-        <div>
-          <p style="margin-bottom:18px; font-size:14px; color:rgba(255,255,255,.5);">
-            HTTP 402 "Payment Required" has existed since 1996 but was never used. Coinbase turned it into an open Web3 payment standard.
-          </p>
-          <pre><span class="cm">1. Client requests a resource</span>
-<span class="ck">GET</span> /api/eigencloud-compute
-
-<span class="cm">2. Server returns payment requirements</span>
-<span class="ch">HTTP 402 Payment Required</span>
-{
-  scheme:            <span class="cs">"exact"</span>,
-  asset:             <span class="cs">"0x833...USDC"</span>,  <span class="cm">← Base USDC</span>
-  maxAmountRequired: <span class="cs">"2000000"</span>,    <span class="cm">← $2.00</span>
-  payTo:             <span class="cs">"0x742..."</span>,
-  maxTimeoutSeconds: <span class="cn">300</span>
-}
-
-<span class="cm">3. Client signs and retries</span>
-<span class="ck">GET</span> /api/eigencloud-compute
-X-Payment: base64(payload + signature)
-
-<span class="cm">4. Server verifies and responds</span>
-<span class="ch">HTTP 200 OK</span>
-{ computeUnits: 100, jobId: <span class="cs">"ec_abc"</span> }</pre>
-        </div>
-        <div class="col">
-          <div class="glass" style="padding:20px;">
-            <h3 style="color:var(--sky); font-size:14px;">Why x402?</h3>
-            <div class="col" style="gap:8px; margin-top:4px;">
-              <div style="font-size:13px; color:rgba(255,255,255,.65);">✓ &nbsp;Works with existing HTTP infrastructure</div>
-              <div style="font-size:13px; color:rgba(255,255,255,.65);">✓ &nbsp;Any language / framework can implement it</div>
-              <div style="font-size:13px; color:rgba(255,255,255,.65);">✓ &nbsp;Enables micropayments down to $0.001</div>
-              <div style="font-size:13px; color:rgba(255,255,255,.65);">✓ &nbsp;Coinbase open standard — growing ecosystem</div>
-              <div style="font-size:13px; color:rgba(255,255,255,.65);">✓ &nbsp;Perfect for AI agent-to-agent payments</div>
-            </div>
+    <!-- SLIDE 3 - Solution -->
+    <div class="slide" id="s3">
+      <div class="content">
+        <div class="label">The Solution</div>
+        <h2>PayRoute. One flow, end to end.</h2>
+        <div class="glass glass-sky" style="text-align:center; margin-bottom:24px;">
+          <div style="font-size:16px; font-weight:600; color:rgba(255,255,255,.9);">
+            Corporate Smart Account &nbsp;&#8594;&nbsp; x402 &nbsp;&#8594;&nbsp; USDC
           </div>
-          <div class="glass" style="padding:20px;">
-            <h3 style="color:var(--violet); font-size:14px;">EIP-3009 — Gasless Transfer</h3>
-            <pre class="bare" style="font-size:12px; color:rgba(255,255,255,.68); margin-top:8px; line-height:1.8;">// Off-chain signature — no ETH needed
-TransferWithAuthorization {
-  from:        <span class="cs">"0xCorp..."</span>,
-  to:          <span class="cs">"0xDApp..."</span>,
-  value:       <span class="cn">2_000_000</span>,   <span class="cm">← $2 USDC</span>
-  validBefore: now + 300s,
-  nonce:       randomBytes32()
-}
-<span class="cm">↓ Coinbase facilitator submits tx</span>
-<span class="ch">On-chain: transferWithAuthorization()</span></pre>
+          <div style="font-size:13px; color:rgba(255,255,255,.45); margin-top:8px; font-family:monospace;">gasless &middot; multisig-gated &middot; per request</div>
+        </div>
+        <div class="grid-4">
+          <div class="feat" style="flex-direction:column; align-items:flex-start;"><div class="feat-ico">&#9889;</div><div><div class="feat-title">Gasless</div><div class="feat-desc">Facilitator sponsors the network fee. User holds no XLM.</div></div></div>
+          <div class="feat" style="flex-direction:column; align-items:flex-start;"><div class="feat-ico">&#128273;</div><div><div class="feat-title">Multisig-gated</div><div class="feat-desc">OZ Smart Account enforces signers, limits and scope.</div></div></div>
+          <div class="feat" style="flex-direction:column; align-items:flex-start;"><div class="feat-ico">&#128225;</div><div><div class="feat-title">Per request</div><div class="feat-desc">x402 pays per API call, ideal for agents.</div></div></div>
+          <div class="feat" style="flex-direction:column; align-items:flex-start;"><div class="feat-ico">&#128203;</div><div><div class="feat-title">Auditable</div><div class="feat-desc">Every payment settles on-chain with a public tx hash.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 - How it works -->
+    <div class="slide" id="s4">
+      <div class="content" style="max-width:760px;">
+        <div class="label">How It Works</div>
+        <h2>The x402 payment flow on Stellar</h2>
+        <div class="flow">
+          <div class="flow-box glass">1. Client requests a paid resource</div>
+          <div class="flow-sub">GET /api/resource</div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-box glass-yellow" style="background:rgba(251,191,36,.06); border:1px solid rgba(251,191,36,.22);">2. Server responds 402 with price and asset</div>
+          <div class="flow-sub">HTTP 402 &middot; PAYMENT-REQUIRED header</div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-box glass-sky">3. Client signs a Soroban authorization entry</div>
+          <div class="flow-sub">no full transaction, no gas held by the user</div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-box glass-violet">4. Facilitator verifies, settles on-chain, sponsors the fee</div>
+          <div class="flow-sub">fee-bump &middot; SEP-41 USDC transfer</div>
+          <div class="flow-arrow">&#8595;</div>
+          <div class="flow-box glass-green">5. Server returns 200 with a settlement receipt</div>
+          <div class="flow-sub">PAYMENT-RESPONSE header &middot; public tx hash</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 - Why Stellar -->
+    <div class="slide" id="s5">
+      <div class="content">
+        <div class="label">Why Stellar</div>
+        <h2>The right primitives, built in</h2>
+        <div class="grid-2" style="align-items:start;">
+          <div class="col">
+            <div class="feat"><div class="feat-ico">&#129689;</div><div><div class="feat-title">Sub-cent network fees</div><div class="feat-desc">Stellar fees are fractions of a cent, which makes per-request payments viable.</div></div></div>
+            <div class="feat"><div class="feat-ico">&#128176;</div><div><div class="feat-title">Native USDC via SEP-41</div><div class="feat-desc">Stablecoins are first-class assets, not bridged or wrapped.</div></div></div>
+            <div class="feat"><div class="feat-ico">&#9889;</div><div><div class="feat-title">Sponsored fees at the protocol</div><div class="feat-desc">Fee-bump lets a facilitator pay the fee for another account natively.</div></div></div>
+          </div>
+          <div class="col">
+            <div class="feat"><div class="feat-ico">&#128273;</div><div><div class="feat-title">OpenZeppelin Smart Account</div><div class="feat-desc">Multisig and spending limits as audited, reusable contract building blocks.</div></div></div>
+            <div class="feat"><div class="feat-ico">&#128225;</div><div><div class="feat-title">x402 facilitator live on Stellar</div><div class="feat-desc">A production x402 facilitator exists. PayRoute builds on it.</div></div></div>
+            <div class="glass" style="border-color:rgba(251,191,36,.22);"><span class="status"><span class="dot"></span>PayRoute integration: building on testnet, in progress</span></div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ══ SLIDE 5 — ERC-8004 ══ -->
-  <div class="slide" id="s5">
-    <div class="content">
-      <div class="label">Technical — Identity</div>
-      <h2>ERC-8004: On-Chain Corporate Identity</h2>
-      <div class="grid-2" style="gap:32px; align-items:start;">
-        <div>
-          <p style="margin-bottom:18px; font-size:14px; color:rgba(255,255,255,.5);">
-            An Ethereum address is anonymous. ERC-8004 turns a company's Safe wallet into a verified, reputation-bearing "corporate agent."
-          </p>
-          <pre><span class="cm">// Register once on-chain</span>
-registerAgent(
-  metadataURI,
-  AgentType.<span class="cn">Corporate</span>
-)
-
-<span class="cm">// On-chain identity record:</span>
-{
-  name:         <span class="cs">"XTECH Corp"</span>,
-  organization: <span class="cs">"XTECH Inc."</span>,
-  capabilities: [
-    <span class="cs">"x402-payments"</span>,
-    <span class="cs">"corporate-treasury"</span>
-  ],
-  reputation:   <span class="cn">9200</span> / 10000,
-  verifiedBy:   <span class="cs">"EigenCloud"</span>
-}</pre>
-        </div>
-        <div class="col">
-          <div class="glass glass-green" style="padding:20px;">
-            <h3 style="color:var(--green); font-size:14px; margin-bottom:12px;">Why does this matter?</h3>
-            <div class="col" style="gap:12px;">
-              <div style="display:flex; gap:12px;">
-                <span style="color:var(--green); font-size:18px; flex-shrink:0;">📋</span>
-                <div>
-                  <div style="font-size:13px; font-weight:600;">Audit Trail</div>
-                  <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:2px;">Every x402 payment is stamped with the corporate identity. Finance teams get an immutable on-chain ledger.</div>
-                </div>
-              </div>
-              <div style="display:flex; gap:12px;">
-                <span style="color:var(--green); font-size:18px; flex-shrink:0;">⭐</span>
-                <div>
-                  <div style="font-size:13px; font-weight:600;">Reputation Score</div>
-                  <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:2px;">EigenCloud-verified score lets dApps offer higher limits to trusted enterprises.</div>
-                </div>
-              </div>
-              <div style="display:flex; gap:12px;">
-                <span style="color:var(--green); font-size:18px; flex-shrink:0;">🔗</span>
-                <div>
-                  <div style="font-size:13px; font-weight:600;">Employee Delegation</div>
-                  <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:2px;">Employee EOA wallets are linked to the corporate identity and can spend within approved limits.</div>
-                </div>
-              </div>
-            </div>
+    <!-- SLIDE 6 - Architecture -->
+    <div class="slide" id="s6">
+      <div class="content">
+        <div class="label">Architecture</div>
+        <h2>Four parts, one payment</h2>
+        <div class="grid-2" style="align-items:start;">
+          <div class="glass glass-sky">
+            <h3 style="color:var(--sky);">payment_router (Soroban)</h3>
+            <p style="font-size:14px;">Routing, audit events and a dApp registry. The on-chain record of who paid what, to whom, when.</p>
           </div>
-          <div class="glass" style="padding:16px 18px; background:rgba(52,211,153,.05); border-color:rgba(52,211,153,.18); display:flex; align-items:center; gap:12px;">
-            <span style="font-size:22px;">✅</span>
-            <div>
-              <div style="font-size:13px; font-weight:600; color:var(--green);">EigenCloud Verified</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:2px;">Zero-knowledge proof on EigenLayer — reputation without revealing private data</div>
-            </div>
+          <div class="glass glass-violet">
+            <h3 style="color:var(--violet);">OpenZeppelin Smart Account</h3>
+            <p style="font-size:14px;">Multisig, spending limits and scoped permissions over SEP-41 USDC. The corporate treasury control plane.</p>
+          </div>
+          <div class="glass glass-green">
+            <h3 style="color:var(--green);">Hosted x402 facilitator</h3>
+            <p style="font-size:14px;">Verifies the signed auth entry, settles the transfer on-chain and sponsors the network fee.</p>
+          </div>
+          <div class="glass">
+            <h3>Freighter wallet</h3>
+            <p style="font-size:14px;">The user connects and signs a single authorization entry. No XLM, no gas, one click.</p>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ══ SLIDE 6 — Safe Multisig ══ -->
-  <div class="slide" id="s6">
-    <div class="content">
-      <div class="label">Technical — Authorization</div>
-      <h2>Safe Multisig Integration</h2>
-      <div class="grid-2" style="gap:28px; align-items:start;">
-        <div class="col">
-          <div class="glass glass-sky" style="padding:20px;">
-            <h3 style="color:var(--sky); font-size:14px; margin-bottom:10px;">⚡ Small Payments  <span style="font-size:11px; font-weight:400; opacity:.6;">&lt; $500 USDC</span></h3>
-            <pre class="bare" style="font-size:13px; color:rgba(255,255,255,.7); line-height:1.85;">Authorized delegate → single signature
-  → Instant payment, no waiting
-  → EigenCloud AI, API calls, game items
-
-<span class="ch">Employees handle daily ops</span>
-<span class="ch">without approval bottlenecks</span></pre>
-          </div>
-          <div class="glass glass-violet" style="padding:20px;">
-            <h3 style="color:var(--violet); font-size:14px; margin-bottom:10px;">🔐 Large Payments  <span style="font-size:11px; font-weight:400; opacity:.6;">&gt; $500 USDC</span></h3>
-            <pre class="bare" style="font-size:13px; color:rgba(255,255,255,.7); line-height:1.85;">Safe 3-of-5 threshold required:
-  CFO         <span class="ch">✓ signed</span>
-  Finance     <span class="ch">✓ signed</span>
-  CEO         <span class="ce">⏳ pending...</span>
-
-PayRoute queues the transaction,
-broadcasts when threshold is met</pre>
-          </div>
-        </div>
-        <div class="col">
-          <p style="font-size:14px; color:rgba(255,255,255,.5); margin-bottom:4px;">
-            Corporate spending policy is enforced in code. No human error, no skipped approvals, no out-of-band workarounds.
-          </p>
-          <div class="feat">
-            <span class="feat-ico">💼</span>
-            <div>
-              <div class="feat-title">Policy as Code</div>
-              <div class="feat-desc">Spending limits live in the smart contract — cannot be changed without a Safe transaction</div>
-            </div>
-          </div>
-          <div class="feat">
-            <span class="feat-ico">👥</span>
-            <div>
-              <div class="feat-title">Employee Delegation</div>
-              <div class="feat-desc">EOA addresses are authorized under the corporate identity with per-employee limits</div>
-            </div>
-          </div>
-          <div class="feat">
-            <span class="feat-ico">⛽</span>
-            <div>
-              <div class="feat-title">Zero Gas for Everyone</div>
-              <div class="feat-desc">EIP-3009 — all transactions routed through the Coinbase facilitator, employees need no ETH</div>
-            </div>
-          </div>
-          <div class="feat">
-            <span class="feat-ico">📡</span>
-            <div>
-              <div class="feat-title">Real-time Queue</div>
-              <div class="feat-desc">Pending multisig transactions are visible to all signers; broadcast automatically on completion</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 7 — Tech Stack ══ -->
-  <div class="slide" id="s7">
-    <div class="content">
-      <div class="label">Technical — Stack</div>
-      <h2>Technology Stack</h2>
-      <div class="grid-2" style="gap:22px; align-items:start;">
-        <div class="col">
-          <div class="glass" style="padding:18px 22px;">
-            <div class="label" style="margin-bottom:10px;">Frontend</div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <span class="tpill" style="background:rgba(255,255,255,.06); color:#e2e8f0;">Next.js 15</span>
-              <span class="tpill" style="background:rgba(59,130,246,.1); color:#93c5fd;">TypeScript</span>
-              <span class="tpill" style="background:rgba(20,184,166,.1); color:#5eead4;">Tailwind CSS</span>
-              <span class="tpill" style="background:rgba(255,255,255,.06); color:#e2e8f0;">React 19</span>
-              <span class="tpill" style="background:rgba(255,255,255,.06); color:#e2e8f0;">App Router</span>
-            </div>
-          </div>
-          <div class="glass" style="padding:18px 22px;">
-            <div class="label" style="margin-bottom:10px;">Blockchain</div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <span class="tpill" style="background:rgba(14,165,233,.1); color:#7dd3fc;">wagmi v2</span>
-              <span class="tpill" style="background:rgba(139,92,246,.1); color:#c4b5fd;">viem</span>
-              <span class="tpill" style="background:rgba(251,191,36,.1); color:#fde68a;">RainbowKit</span>
-              <span class="tpill" style="background:rgba(56,189,248,.1); color:#7dd3fc;">Base L2</span>
-              <span class="tpill" style="background:rgba(255,255,255,.06); color:#e2e8f0;">Arbitrum</span>
-            </div>
-          </div>
-          <div class="glass" style="padding:18px 22px;">
-            <div class="label" style="margin-bottom:10px;">Protocols &amp; Standards</div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px;">
-              <span class="tpill" style="background:rgba(52,211,153,.1); color:#6ee7b7;">x402 V2</span>
-              <span class="tpill" style="background:rgba(52,211,153,.1); color:#6ee7b7;">EIP-3009</span>
-              <span class="tpill" style="background:rgba(139,92,246,.1); color:#c4b5fd;">ERC-8004</span>
-              <span class="tpill" style="background:rgba(14,165,233,.1); color:#7dd3fc;">EigenCloud</span>
-              <span class="tpill" style="background:rgba(255,255,255,.06); color:#e2e8f0;">Safe Multisig</span>
-              <span class="tpill" style="background:rgba(251,191,36,.1); color:#fde68a;">@coinbase/x402</span>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="glass" style="padding:20px 22px;">
-            <div class="label" style="margin-bottom:12px;">API Endpoints</div>
-            <pre class="bare" style="font-size:13px; line-height:2; color:rgba(255,255,255,.7);"><span class="ck">GET </span> /api/x402/require
-     <span class="cm">← returns 402 + payment requirements</span>
-
-<span class="ck">POST</span> /api/x402/facilitate
-     <span class="cm">← forwards to Coinbase, returns tx hash</span>
-
-<span class="ck">GET </span> /api/agent/register
-<span class="ck">POST</span> /api/agent/register
-     <span class="cm">← generates ERC-8004 calldata</span>
-
-<span class="ck">GET </span> /api/safe/pending
-     <span class="cm">← queued multisig transactions</span></pre>
-          </div>
-          <div class="glass" style="padding:18px 22px;">
-            <div class="label" style="margin-bottom:12px;">Supported Networks</div>
-            <div class="col" style="gap:8px;">
-              <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
-                <span class="dot" style="background:var(--green);"></span>
-                <span style="color:rgba(255,255,255,.7);">Base Mainnet</span>
-                <span style="color:rgba(255,255,255,.3); margin-left:auto; font-family:monospace; font-size:11px;">PRODUCTION</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
-                <span class="dot" style="background:var(--green);"></span>
-                <span style="color:rgba(255,255,255,.7);">Base Sepolia</span>
-                <span style="color:rgba(255,255,255,.3); margin-left:auto; font-family:monospace; font-size:11px;">TESTNET</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
-                <span class="dot" style="background:var(--sky);"></span>
-                <span style="color:rgba(255,255,255,.7);">Arbitrum</span>
-                <span style="color:rgba(255,255,255,.3); margin-left:auto; font-family:monospace; font-size:11px;">SUPPORTED</span>
-              </div>
-              <div style="display:flex; align-items:center; gap:10px; font-size:13px;">
-                <span class="dot" style="background:var(--sky);"></span>
-                <span style="color:rgba(255,255,255,.7);">Ethereum Mainnet</span>
-                <span style="color:rgba(255,255,255,.3); margin-left:auto; font-family:monospace; font-size:11px;">SUPPORTED</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 8 — Comparison ══ -->
-  <div class="slide" id="s8">
-    <div class="content">
-      <div class="label">Value Proposition</div>
-      <h2>PayRoute vs. Status Quo</h2>
-      <div class="glass" style="padding:0; overflow:hidden;">
+    <!-- SLIDE 7 - Standards -->
+    <div class="slide" id="s7">
+      <div class="content">
+        <div class="label">Standards</div>
+        <h2>Open standards, no proprietary glue</h2>
         <table>
-          <thead>
-            <tr>
-              <th style="width:22%;">Capability</th>
-              <th style="color:var(--red);">Traditional Web3</th>
-              <th style="color:var(--green);">PayRoute</th>
-            </tr>
-          </thead>
+          <thead><tr><th>Concern</th><th>EVM design</th><th>Stellar design</th></tr></thead>
           <tbody>
-            <tr>
-              <td>Gas fees</td>
-              <td><span class="crs">✗</span>&nbsp; ETH required for every transaction</td>
-              <td><span class="chk">✓</span>&nbsp; Zero gas via EIP-3009 (USDC only)</td>
-            </tr>
-            <tr>
-              <td>Multisig approvals</td>
-              <td><span class="crs">✗</span>&nbsp; Manual coordination, Telegram/email</td>
-              <td><span class="chk">✓</span>&nbsp; Queued, auto-broadcast at threshold</td>
-            </tr>
-            <tr>
-              <td>Audit trail</td>
-              <td><span class="crs">✗</span>&nbsp; Centralized spreadsheet or nothing</td>
-              <td><span class="chk">✓</span>&nbsp; On-chain, ERC-8004 tagged, immutable</td>
-            </tr>
-            <tr>
-              <td>Spending limits</td>
-              <td><span class="crs">✗</span>&nbsp; App-layer only — bypassable</td>
-              <td><span class="chk">✓</span>&nbsp; Smart contract enforced — unchangeable</td>
-            </tr>
-            <tr>
-              <td>Corporate identity</td>
-              <td><span class="crs">✗</span>&nbsp; Anonymous wallet address</td>
-              <td><span class="chk">✓</span>&nbsp; ERC-8004 agent with reputation score</td>
-            </tr>
-            <tr>
-              <td>dApp compatibility</td>
-              <td><span class="crs">✗</span>&nbsp; Custom integration per dApp</td>
-              <td><span class="chk">✓</span>&nbsp; Any x402-compatible dApp works out of the box</td>
-            </tr>
-            <tr>
-              <td>Employee onboarding</td>
-              <td><span class="crs">✗</span>&nbsp; Personal wallet + ETH funding required</td>
-              <td><span class="chk">✓</span>&nbsp; Delegate EOA under corporate identity</td>
-            </tr>
+            <tr><td>Payment protocol</td><td>x402 v2 (HTTP 402)</td><td>x402 v2 (HTTP 402)</td></tr>
+            <tr><td>Payment authorization</td><td>EIP-3009 signed transfer</td><td>Soroban authorization entries</td></tr>
+            <tr><td>Gasless settlement</td><td>Facilitator broadcasts tx</td><td>Fee-bump, facilitator sponsors fee</td></tr>
+            <tr><td>Treasury control</td><td>Safe multisig</td><td>OpenZeppelin Smart Account</td></tr>
+            <tr><td>Token interface</td><td>ERC-20 USDC</td><td>SEP-41 USDC</td></tr>
           </tbody>
         </table>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 9 — What We're Building ══ -->
-  <div class="slide" id="s9">
-    <div class="content">
-      <div class="label">Roadmap</div>
-      <h2>What We're Building</h2>
-      <div class="grid-2" style="gap:22px; align-items:start;">
-        <div class="col">
-          <div class="label" style="color:var(--green); border-bottom:1px solid rgba(52,211,153,.15); padding-bottom:6px; margin-bottom:4px;">Done</div>
-          <div class="ritem">
-            <span class="ritem-badge badge-done">DONE</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">x402 Gateway API</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">/api/x402/require + /facilitate — full payment flow working on Base Sepolia</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-done">DONE</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">ERC-8004 Agent Registration</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">On-chain corporate identity with EigenCloud reputation verification</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-done">DONE</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">Wallet Dashboard</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">RainbowKit + wagmi — multi-wallet connect, chain switching, balance display</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-done">DONE</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">dApp Marketplace</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Browse and one-click pay x402-compatible services (EigenCloud, DeFi, Games)</div>
-            </div>
-          </div>
-        </div>
-        <div class="col">
-          <div class="label" style="color:var(--yellow); border-bottom:1px solid rgba(251,191,36,.15); padding-bottom:6px; margin-bottom:4px;">In Progress / Next</div>
-          <div class="ritem">
-            <span class="ritem-badge badge-wip">WIP</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">Safe Multisig Queue UI</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Real-time pending transaction queue with signer status and broadcast trigger</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-wip">WIP</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">Gasless USDC Flow</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Full EIP-3009 + Coinbase facilitator integration end-to-end</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-next">NEXT</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">Spending Analytics</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Per-employee, per-dApp breakdown — CSV export for accounting</div>
-            </div>
-          </div>
-          <div class="ritem">
-            <span class="ritem-badge badge-next">NEXT</span>
-            <div>
-              <div style="font-size:14px; font-weight:600;">Policy Smart Contract</div>
-              <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">On-chain spending limits and delegate management via Solidity contract</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ══ SLIDE 10 — Summary ══ -->
-  <div class="slide" id="s10">
-    <div style="display:flex; flex-direction:column; align-items:center; gap:32px; width:100%; max-width:900px; text-align:center;">
-      <div>
-        <div class="label" style="text-align:center; margin-bottom:12px;">Summary</div>
-        <h2 style="margin-bottom:0; font-size:40px;">The corporate Web3 payment layer</h2>
-        <p class="sub" style="margin-top:10px; font-size:17px;">
-          One gateway. Any x402 dApp. No gas. Full audit trail.<br/>
-          <span style="font-size:14px; color:rgba(255,255,255,.28);">Built on Base · Powered by Coinbase x402 · Secured by Safe</span>
+        <p style="font-size:13px; margin-top:18px; color:rgba(255,255,255,.4);">
+          On Stellar, Soroban authorization entries and OZ Smart Account take the place of EIP-3009 and Safe.
         </p>
       </div>
-      <div class="grid-3" style="max-width:780px; width:100%;">
-        <div class="stat">
-          <div class="stat-v" style="color:var(--sky);">0</div>
-          <div class="stat-l">Gas fees paid by employees</div>
+    </div>
+
+    <!-- SLIDE 8 - 30-day plan -->
+    <div class="slide" id="s8">
+      <div class="content">
+        <div class="label">30-Day Plan</div>
+        <h2>Three deliverables, four weeks</h2>
+        <div class="grid-4" style="margin-bottom:22px;">
+          <div class="week"><div class="week-k">WEEK 1</div><div class="week-t">Contracts</div><div class="week-o">Port the payment_router to Rust, wire SEP-41, deploy a bare contract to testnet.</div></div>
+          <div class="week"><div class="week-k">WEEK 2</div><div class="week-t">Multisig and limits</div><div class="week-o">Integrate the OZ Smart Account, add the identity registry, unit tests, redeploy.</div></div>
+          <div class="week"><div class="week-k">WEEK 3</div><div class="week-t">Gasless end to end</div><div class="week-o">Wire require and facilitate, sponsored fee, first real testnet payment via Freighter.</div></div>
+          <div class="week"><div class="week-k">WEEK 4</div><div class="week-t">Demo</div><div class="week-o">Frontend, dashboard on live data, remove mocks, record the demo and evidence pack.</div></div>
         </div>
-        <div class="stat">
-          <div class="stat-v" style="color:var(--violet);">100%</div>
-          <div class="stat-l">Transactions on-chain auditable</div>
+        <div class="grid-3">
+          <div class="glass glass-sky"><h3 style="color:var(--sky);">D1 &middot; Contracts</h3><p style="font-size:13px;">payment_router plus OZ Smart Account over SEP-41, with tests and testnet deploy.</p></div>
+          <div class="glass glass-violet"><h3 style="color:var(--violet);">D2 &middot; Gasless x402</h3><p style="font-size:13px;">require and facilitate with auth entries and a sponsored fee. One real zero-gas payment.</p></div>
+          <div class="glass glass-green"><h3 style="color:var(--green);">D3 &middot; Demo</h3><p style="font-size:13px;">Freighter demo plus a dashboard on real on-chain data. All mocks removed.</p></div>
         </div>
-        <div class="stat">
-          <div class="stat-v" style="color:var(--green);">∞</div>
-          <div class="stat-l">x402-compatible dApps supported</div>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
-        <span class="tag t-sky">HTTP 402 × Web3</span>
-        <span class="tag t-violet">ERC-8004 Identity</span>
-        <span class="tag t-green">Gasless EIP-3009</span>
-        <span class="tag t-yellow">Safe Multisig</span>
-        <span class="tag t-sky">EigenCloud Verified</span>
-        <span class="tag t-violet">Next.js 15 · wagmi · viem</span>
       </div>
     </div>
-  </div>
 
-</div><!-- /deck -->
+    <!-- SLIDE 9 - Vision / roadmap -->
+    <div class="slide" id="s9">
+      <div class="content" style="max-width:840px;">
+        <div class="label">Vision and Roadmap</div>
+        <h2>Prove the core, then expand</h2>
+        <div class="col">
+          <div class="ritem">
+            <span class="ritem-badge badge-now">NOW</span>
+            <div><div style="font-size:14px; font-weight:600;">Corporate gasless payment proven on Stellar</div>
+            <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Multisig-gated x402 USDC payment, zero gas for the user, on testnet, in progress.</div></div>
+          </div>
+          <div class="ritem">
+            <span class="ritem-badge badge-next">V2</span>
+            <div><div style="font-size:14px; font-weight:600;">Multi-chain routing</div>
+            <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">x402 routing across Base and Stellar, settling wherever the fee is cheapest, sponsored on each network.</div></div>
+          </div>
+          <div class="ritem">
+            <span class="ritem-badge badge-next">V2</span>
+            <div><div style="font-size:14px; font-weight:600;">AI agent marketplace</div>
+            <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">Single, batch and pipeline agent tasks paid per request from the corporate treasury.</div></div>
+          </div>
+          <div class="ritem">
+            <span class="ritem-badge badge-next">V2</span>
+            <div><div style="font-size:14px; font-weight:600;">Reputation</div>
+            <div style="font-size:12px; color:rgba(255,255,255,.4); margin-top:3px;">On-chain payment history as a verifiable corporate reputation signal.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
 
-<!-- ── Navigation ── -->
-<nav class="nav">
-  <button id="prev" onclick="go(-1)" disabled>&#8592;</button>
-  <span id="counter">1 / 10</span>
-  <button id="next" onclick="go(1)">&#8594;</button>
-</nav>
+    <!-- SLIDE 10 - Closing -->
+    <div class="slide" id="s10">
+      <div style="display:flex; flex-direction:column; align-items:center; gap:28px; width:100%; max-width:820px; text-align:center;">
+        <div>
+          <div class="label" style="text-align:center; margin-bottom:12px;">Thank you</div>
+          <h2 style="margin-bottom:6px; font-size:40px;">PayRoute on Stellar</h2>
+          <p class="sub" style="margin-top:8px; font-size:17px;">Corporate gasless payment, multisig-controlled, paid per request.</p>
+        </div>
+        <div class="status"><span class="dot"></span>Status: building on Stellar testnet, in progress</div>
+        <div class="grid-3" style="max-width:760px; width:100%;">
+          <div class="stat"><div class="stat-v" style="color:var(--sky);">No gas</div><div class="stat-l">held by the user, fee sponsored</div></div>
+          <div class="stat"><div class="stat-v" style="color:var(--violet);">Multisig</div><div class="stat-l">gated by OZ Smart Account</div></div>
+          <div class="stat"><div class="stat-v" style="color:var(--green);">On-chain</div><div class="stat-l">every payment has a public tx hash</div></div>
+        </div>
+        <div style="font-size:13px; color:rgba(255,255,255,.4); font-family:monospace; line-height:2;">
+          Repo: github.com/&lt;org&gt;/payroute &nbsp;&middot;&nbsp; branch: stellar<br/>
+          Contact: matilogluo@mef.edu.tr<br/>
+          Stellar Turkiye Instaward &nbsp;&middot;&nbsp; ETHGlobal Lisbon 2026
+        </div>
+      </div>
+    </div>
 
-<script>
-  const slides = document.querySelectorAll('.slide');
-  const total  = slides.length;
-  let cur = 0;
+  </div><!-- /deck -->
 
-  function go(dir) {
-    slides[cur].classList.remove('active');
-    cur = Math.max(0, Math.min(total - 1, cur + dir));
-    slides[cur].classList.add('active');
-    document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
-    document.getElementById('badge').textContent   = (cur + 1) + ' / ' + total;
-    document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
-    document.getElementById('prev').disabled = cur === 0;
-    document.getElementById('next').disabled = cur === total - 1;
-  }
+  <!-- Navigation -->
+  <nav class="nav">
+    <button id="prev" onclick="go(-1)" disabled>&#8592;</button>
+    <span id="counter">1 / 10</span>
+    <button id="next" onclick="go(1)">&#8594;</button>
+  </nav>
 
-  document.addEventListener('keydown', e => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown')  go(1);
-    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')    go(-1);
-  });
+  <button class="pdf-btn no-print" onclick="window.print()">Save as PDF</button>
 
-  // Touch / swipe
-  let tx = 0;
-  document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
-  document.addEventListener('touchend',   e => {
-    const dx = tx - e.changedTouches[0].clientX;
-    if (Math.abs(dx) > 50) go(dx > 0 ? 1 : -1);
-  });
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const total  = slides.length;
+    let cur = 0;
 
-  // Init progress
-  document.getElementById('progress').style.width = (1 / total * 100) + '%';
-</script>
+    function go(dir) {
+      slides[cur].classList.remove('active');
+      cur = Math.max(0, Math.min(total - 1, cur + dir));
+      slides[cur].classList.add('active');
+      document.getElementById('counter').textContent = (cur + 1) + ' / ' + total;
+      document.getElementById('badge').textContent   = (cur + 1) + ' / ' + total;
+      document.getElementById('progress').style.width = ((cur + 1) / total * 100) + '%';
+      document.getElementById('prev').disabled = cur === 0;
+      document.getElementById('next').disabled = cur === total - 1;
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') go(1);
+      if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   go(-1);
+    });
+
+    let tx = 0;
+    document.addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, { passive: true });
+    document.addEventListener('touchend',   e => {
+      const dx = tx - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 50) go(dx > 0 ? 1 : -1);
+    });
+
+    document.getElementById('progress').style.width = (1 / total * 100) + '%';
+  </script>
 </body>
 </html>

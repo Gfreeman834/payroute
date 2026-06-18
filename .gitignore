@@ -16,6 +16,10 @@ contracts/cache/
 contracts/out/
 contracts/broadcast/
 
+# Rust / Soroban (contracts-stellar)
+contracts-stellar/target/
+**/*.rs.bk
+
 # Logs
 *.log
 npm-debug.log*
