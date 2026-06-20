@@ -29,10 +29,10 @@ use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
     contract, contractimpl,
     crypto::Hash,
-    Address, BytesN, Env, Map, String, Val, Vec,
+    Address, BytesN, Env, Map, String, Symbol, Val, Vec,
 };
 use stellar_accounts::smart_account::{
-    self, AuthPayload, ContextRuleType, ExecutionEntryPoint, Signer, SmartAccount,
+    self, AuthPayload, ContextRule, ContextRuleType, ExecutionEntryPoint, Signer, SmartAccount,
     SmartAccountError,
 };
 use stellar_contract_utils::upgradeable::{self as upgradeable, Upgradeable};
@@ -51,10 +51,21 @@ impl CorporateAccount {
     /// * `policies` - Map of policy contract address -> install parameters.
     ///   PayRoute installs a threshold policy (multisig) and a spending-limit
     ///   policy here.
-    pub fn __constructor(e: &Env, signers: Vec<Signer>, policies: Map<Address, Val>) {
+    /// * `target` - The token contract this account's payments are scoped to
+    ///   (the USDC SEP-41 contract). The default context rule is a
+    ///   `CallContract(target)` rule so every USDC transfer from this account
+    ///   must satisfy the multisig threshold and the per-period spending limit.
+    ///   The spending-limit policy requires a `CallContract` rule (it pins the
+    ///   limit to one token); `Default` is rejected.
+    pub fn __constructor(
+        e: &Env,
+        signers: Vec<Signer>,
+        policies: Map<Address, Val>,
+        target: Address,
+    ) {
         smart_account::add_context_rule(
             e,
-            &ContextRuleType::Default,
+            &ContextRuleType::CallContract(target),
             &String::from_str(e, "payroute-corporate"),
             None,
             &signers,
