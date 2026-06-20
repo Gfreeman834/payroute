@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayRoute — Technical Whitepaper & Presentation</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --sky:    #38bdf8;
+      --violet: #a78bfa;
+      --green:  #34d399;
+      --yellow: #fbbf24;
+      --red:    #f87171;
+      --bg:     #060608;
+      --surface: #0f1117;
+      --border: rgba(255,255,255,0.08);
+      --text:   #e2e8f0;
+      --muted:  #94a3b8;
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #fff;
+      color: #1a1a2e;
+      line-height: 1.6;
+    }
+
+    /* ─── PAGE LAYOUT ─── */
+    .page {
+      width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto 0;
+      padding: 0;
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media print {
+      html, body { background: #fff; }
+      .page { margin: 0; page-break-after: always; }
+      .no-print { display: none !important; }
+    }
+
+    /* ─── COVER PAGE ─── */
+    .cover {
+      background: linear-gradient(135deg, #060608 0%, #0d0f1a 40%, #0f0a1e 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 60px 50px;
+      position: relative;
+    }
+
+    .cover::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      top: -200px; left: -200px;
+      background: radial-gradient(circle, rgba(56,189,248,0.12) 0%, transparent 65%);
+      border-radius: 50%;
+    }
+
+    .cover::after {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      bottom: -150px; right: -150px;
+      background: radial-gradient(circle, rgba(167,139,250,0.12) 0%, transparent 65%);
+      border-radius: 50%;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56,189,248,0.12);
+      border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 32px;
+      z-index: 1;
+    }
+
+    .cover h1 {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff 0%, #38bdf8 50%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      z-index: 1;
+      line-height: 1.1;
+    }
+
+    .cover-tagline {
+      font-size: 20px;
+      font-weight: 400;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 48px;
+      z-index: 1;
+    }
+
+    .cover-divider {
+      width: 80px;
+      height: 2px;
+      background: linear-gradient(90deg, #38bdf8, #a78bfa);
+      margin: 0 auto 48px;
+      z-index: 1;
+    }
+
+    .cover-subtitle {
+      font-size: 15px;
+      color: rgba(255,255,255,0.45);
+      z-index: 1;
+      line-height: 1.8;
+    }
+
+    .cover-meta {
+      position: absolute;
+      bottom: 40px;
+      left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      padding: 0 50px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.25);
+      z-index: 1;
+    }
+
+    /* ─── CONTENT PAGES ─── */
+    .content-page {
+      background: #fafbfc;
+      padding: 50px 55px;
+      position: relative;
+    }
+
+    .content-page.dark {
+      background: #060608;
+      color: #fff;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 36px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .content-page.dark .page-header {
+      border-bottom-color: rgba(255,255,255,0.08);
+    }
+
+    .page-num {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      background: #f1f5f9;
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .content-page.dark .page-num {
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.4);
+    }
+
+    .page-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #0f172a;
+    }
+
+    .content-page.dark .page-title {
+      color: #fff;
+    }
+
+    .page-title span {
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* ─── SECTIONS ─── */
+    .section {
+      margin-bottom: 28px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+
+    .section-body {
+      font-size: 14px;
+      color: #475569;
+      line-height: 1.75;
+    }
+
+    .content-page.dark .section-body {
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ─── CARDS ─── */
+    .card-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 8px;
+    }
+
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .content-page.dark .card {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.08);
+    }
+
+    .card-icon {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .content-page.dark .card-title {
+      color: #fff;
+    }
+
+    .card-body {
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    .content-page.dark .card-body {
+      color: rgba(255,255,255,0.5);
+    }
+
+    /* ─── PROBLEM BOX ─── */
+    .problem-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #f87171;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .problem-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+    .problem-text {
+      font-size: 13.5px;
+      color: #7f1d1d;
+      font-weight: 500;
+    }
+
+    .problem-sub {
+      font-size: 12px;
+      color: #991b1b;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+
+    /* ─── SOLUTION ITEM ─── */
+    .solution-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-left: 4px solid #34d399;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+
+    .solution-text {
+      font-size: 13.5px;
+      color: #14532d;
+      font-weight: 500;
+    }
+
+    .solution-sub {
+      font-size: 12px;
+      color: #166534;
+      margin-top: 3px;
+    }
+
+    /* ─── CODE BLOCK ─── */
+    .code-block {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 18px 20px;
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 11.5px;
+      line-height: 1.7;
+      color: #94a3b8;
+      margin: 12px 0;
+      overflow: hidden;
+    }
+
+    .code-block .kw { color: #a78bfa; }
+    .code-block .str { color: #34d399; }
+    .code-block .num { color: #fbbf24; }
+    .code-block .cm { color: #475569; font-style: italic; }
+    .code-block .fn { color: #38bdf8; }
+    .code-block .hl { color: #e2e8f0; }
+
+    /* ─── FLOW DIAGRAM ─── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+      min-width: 80px;
+    }
+
+    .flow-bubble {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 8px;
+      border: 2px solid;
+    }
+
+    .flow-bubble.sky   { background: rgba(56,189,248,0.12); border-color: #38bdf8; }
+    .flow-bubble.violet { background: rgba(167,139,250,0.12); border-color: #a78bfa; }
+    .flow-bubble.green { background: rgba(52,211,153,0.12); border-color: #34d399; }
+    .flow-bubble.yellow { background: rgba(251,191,36,0.12); border-color: #fbbf24; }
+
+    .flow-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #0f172a;
+      line-height: 1.3;
+    }
+
+    .content-page.dark .flow-label { color: #fff; }
+
+    .flow-sub {
+      font-size: 10px;
+      color: #64748b;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .flow-arrow {
+      font-size: 20px;
+      color: #cbd5e1;
+      flex-shrink: 0;
+      margin: 0 4px;
+      margin-bottom: 28px;
+    }
+
+    /* ─── TECH STACK ─── */
+    .tech-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      margin: 4px 4px 4px 0;
+    }
+
+    .tech-pill.sky    { background: rgba(56,189,248,0.08); border-color: rgba(56,189,248,0.3); color: #0369a1; }
+    .tech-pill.violet { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.3); color: #6d28d9; }
+    .tech-pill.green  { background: rgba(52,211,153,0.08); border-color: rgba(52,211,153,0.3); color: #065f46; }
+    .tech-pill.yellow { background: rgba(251,191,36,0.08); border-color: rgba(251,191,36,0.3); color: #92400e; }
+
+    /* ─── TABLE ─── */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 10px 14px;
+      background: #f8fafc;
+      color: #64748b;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #334155;
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .tag.green  { background: #dcfce7; color: #166534; }
+    .tag.sky    { background: #e0f2fe; color: #0369a1; }
+    .tag.violet { background: #ede9fe; color: #5b21b6; }
+    .tag.yellow { background: #fef9c3; color: #713f12; }
+
+    /* ─── HIGHLIGHT BOX ─── */
+    .highlight-box {
+      background: linear-gradient(135deg, rgba(56,189,248,0.08), rgba(167,139,250,0.08));
+      border: 1px solid rgba(56,189,248,0.2);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin: 16px 0;
+    }
+
+    .highlight-box p {
+      font-size: 14px;
+      color: #0f172a;
+      line-height: 1.7;
+    }
+
+    .highlight-box strong { color: #0369a1; }
+
+    /* ─── STAT CARDS ─── */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ─── TIMELINE ─── */
+    .timeline-item {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .timeline-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #38bdf8;
+      flex-shrink: 0;
+      margin-top: 4px;
+      position: relative;
+    }
+
+    .timeline-dot::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      left: 5px;
+      width: 2px;
+      height: 28px;
+      background: #e2e8f0;
+    }
+
+    .timeline-item:last-child .timeline-dot::after { display: none; }
+
+    .timeline-content h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .timeline-content p {
+      font-size: 12.5px;
+      color: #64748b;
+      line-height: 1.6;
+    }
+
+    /* ─── ARCH BOX ─── */
+    .arch-layer {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .arch-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      width: 90px;
+      flex-shrink: 0;
+    }
+
+    .arch-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .arch-item {
+      font-size: 12px;
+      font-weight: 600;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+
+    /* ─── FOOTER ─── */
+    .page-footer {
+      position: absolute;
+      bottom: 28px;
+      left: 55px; right: 55px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 14px;
+    }
+
+    .content-page.dark .page-footer {
+      color: rgba(255,255,255,0.25);
+      border-top-color: rgba(255,255,255,0.08);
+    }
+
+    /* ─── PRINT BUTTON ─── */
+    .print-btn {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: linear-gradient(135deg, #38bdf8, #a78bfa);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 4px 20px rgba(56,189,248,0.4);
+    }
+
+    .print-btn:hover { opacity: 0.9; transform: translateY(-1px); transition: all 0.2s; }
+
+    /* ─── LIST ─── */
+    .styled-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .styled-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13.5px;
+      color: #334155;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .styled-list li:last-child { border-bottom: none; }
+
+    .styled-list li::before {
+      content: '→';
+      color: #38bdf8;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* ─── BADGE ─── */
+    .inline-badge {
+      display: inline-block;
+      background: rgba(56,189,248,0.1);
+      color: #0369a1;
+      border: 1px solid rgba(56,189,248,0.3);
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ─── PAGE SEPARATOR (screen only) ─── */
+    @media screen {
+      body { background: #e5e7eb; padding: 30px 0; }
+      .page { box-shadow: 0 8px 40px rgba(0,0,0,0.15); margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-btn no-print" onclick="window.print()">⬇ Save as PDF</button>
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 1 — COVER
+══════════════════════════════════════════════════ -->
+<div class="page cover">
+  <div class="cover-badge">🔗 Web3 · Payments · DeFi</div>
+
+  <h1>PayRoute</h1>
+  <div class="cover-tagline">Enterprise dApp Payment Gateway</div>
+
+  <div class="cover-divider"></div>
+
+  <div class="cover-subtitle" style="max-width: 480px;">
+    A decentralized payment infrastructure that enables corporations to<br>
+    pay for Web3 services directly from multi-signature wallets —<br>
+    with <strong style="color:#38bdf8">zero gas fees</strong>,
+    <strong style="color:#a78bfa">on-chain audit trails</strong>, and
+    <strong style="color:#34d399">policy enforcement</strong>.<br><br>
+    Built on <strong style="color:rgba(255,255,255,0.6)">Base · x402 · EIP-3009 · ERC-8004 · Safe Multisig</strong>
+  </div>
+
+  <div class="cover-meta">
+    <span>PayRoute Technical Whitepaper</span>
+    <span>v1.0 · May 2026</span>
+    <span>Confidential</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 2 — EXECUTIVE SUMMARY
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">01</div>
+    <div class="page-title">Executive <span>Summary</span></div>
+  </div>
+
+  <div class="highlight-box" style="margin-bottom:24px;">
+    <p>PayRoute is a <strong>corporate Web3 payment gateway</strong> that solves the fundamental disconnect between traditional enterprise finance and the emerging decentralized application ecosystem. Companies can now authorize, route, and audit on-chain payments for AI compute, DeFi protocols, and Web3 services — all from their existing multi-signature treasury wallets, with zero ETH requirements and full compliance visibility.</p>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-value">$0</div>
+      <div class="stat-label">Gas Fees for Users</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">100%</div>
+      <div class="stat-label">On-Chain Audit Trail</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">&lt;3s</div>
+      <div class="stat-label">Payment Finality</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value">∞</div>
+      <div class="stat-label">dApp Compatibility</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">What PayRoute Enables</div>
+    <ul class="styled-list">
+      <li>Companies pay decentralized services (AI compute, DeFi, games) using USDC from their Safe multi-sig treasury</li>
+      <li>No employee ever needs to hold ETH or manage personal crypto wallets for business expenses</li>
+      <li>Every payment is tagged with the corporate on-chain identity (ERC-8004) — creating an immutable accounting record</li>
+      <li>Spending policies (daily caps, per-transaction limits, approval thresholds) are enforced by smart contract — not app-layer controls that can be bypassed</li>
+      <li>Any x402-compatible dApp or API immediately works with PayRoute — no integration required on the merchant side</li>
+    </ul>
+  </div>
+
+  <div class="section">
+    <div class="section-title">Target Customers</div>
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-icon">🏢</div>
+        <div class="card-title">Web3-Native Companies</div>
+        <div class="card-body">DAOs, crypto funds, and Web3 startups managing treasury USDC who need structured employee spending controls without centralized custody.</div>
+      </div>
+      <div class="card">
+        <div class="card-icon">🏦</div>
+        <div class="card-title">Enterprise Finance Teams</div>
+        <div class="card-body">Traditional companies exploring decentralized services that need compliance-grade audit trails and CFO-approved spending policies enforced on-chain.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 1 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 3 — THE PROBLEM
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">02</div>
+    <div class="page-title">The <span>Problem</span></div>
+  </div>
+
+  <div class="section-body" style="margin-bottom:20px;">
+    As decentralized applications proliferate across AI compute, DeFi, and gaming — companies want to consume these services. But the current Web3 payment infrastructure is built for individual users, not corporate entities. This creates six critical failure points:
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">👤</div>
+    <div>
+      <div class="problem-text">Personal Wallets for Business Expenses</div>
+      <div class="problem-sub">Employees pay dApps from personal crypto wallets. No corporate visibility, no control, no reimbursement process. Finance teams have zero oversight.</div>
+    </div>
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">⛽</div>
+    <div>
+      <div class="problem-text">ETH Gas Required on Every Transaction</div>
+      <div class="problem-sub">Even USDC-denominated services require ETH for gas. Companies holding USDC treasury cannot pay without acquiring ETH separately — creating FX risk and operational friction.</div>
+    </div>
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">📧</div>
+    <div>
+      <div class="problem-text">Manual Multisig Coordination via Email / Telegram</div>
+      <div class="problem-sub">Safe multisig approvals require collecting signatures out-of-band. Slow, error-prone, and impossible to scale for frequent micropayments.</div>
+    </div>
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">📋</div>
+    <div>
+      <div class="problem-text">No Audit Trail for Accounting & Compliance</div>
+      <div class="problem-sub">On-chain transactions lack corporate context. Auditors cannot match a wallet address to a cost center, department, or business purpose without extensive manual reconstruction.</div>
+    </div>
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">🚫</div>
+    <div>
+      <div class="problem-text">No Spending Controls or Employee Limits</div>
+      <div class="problem-sub">Any authorized wallet holder can spend unlimited amounts. CFOs have no way to enforce daily budgets, per-service caps, or approval workflows on-chain.</div>
+    </div>
+  </div>
+
+  <div class="problem-item">
+    <div class="problem-icon">🔌</div>
+    <div>
+      <div class="problem-text">No Standardized Payment Protocol for dApps</div>
+      <div class="problem-sub">Every dApp implements payments differently. There is no HTTP-level standard for "this resource costs $X in USDC" — making corporate integration impossible at scale.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 2 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 4 — THE SOLUTION
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">03</div>
+    <div class="page-title">The <span>Solution</span></div>
+  </div>
+
+  <div class="section-body" style="margin-bottom:20px;">
+    PayRoute addresses each problem with a purpose-built technical layer. The result is a seamless payment experience that feels as simple as swiping a corporate credit card — but executes entirely on-chain.
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">🏢</div>
+    <div>
+      <div class="solution-text">ERC-8004 Corporate Identity — Companies as First-Class Blockchain Citizens</div>
+      <div class="solution-sub">Corporate entities register once on-chain. Every payment is tagged with the company identity, department, and employee delegate — giving finance teams full context on every transaction.</div>
+    </div>
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">⚡</div>
+    <div>
+      <div class="solution-text">EIP-3009 Gasless Payments — Zero ETH Required</div>
+      <div class="solution-sub">USDC's TransferWithAuthorization lets users sign off-chain and have a third-party (Coinbase facilitator) broadcast the transaction and pay gas. Companies pay only USDC — never ETH.</div>
+    </div>
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">🔐</div>
+    <div>
+      <div class="solution-text">Smart Contract Policy Engine — Spending Rules Enforced On-Chain</div>
+      <div class="solution-sub">PaymentRouter.sol enforces daily limits, per-transaction caps, and Safe multisig approval thresholds. These rules live in immutable smart contract code — no app-layer bypass possible.</div>
+    </div>
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">📡</div>
+    <div>
+      <div class="solution-text">x402 Protocol Standard — Universal dApp Payment Interface</div>
+      <div class="solution-sub">HTTP 402 "Payment Required" becomes a machine-readable payment standard. Any dApp implementing x402 immediately works with PayRoute — no custom integration needed on either side.</div>
+    </div>
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">🤖</div>
+    <div>
+      <div class="solution-text">Safe Multisig Integration — Automated Queue Management</div>
+      <div class="solution-sub">PayRoute connects to the Safe Transaction Service API. Small payments (below threshold) execute instantly. Large payments enter the Safe queue with automated signer notifications.</div>
+    </div>
+  </div>
+
+  <div class="solution-item">
+    <div class="problem-icon">📊</div>
+    <div>
+      <div class="solution-text">On-Chain Audit Trail — Every Payment Permanently Recorded</div>
+      <div class="solution-sub">PaymentRouted events emit the corporate identity, dApp, amount, employee delegate, and timestamp. Finance teams export a complete, cryptographically verified spending history — no reconstruction needed.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 3 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 5 — HOW IT WORKS (PAYMENT FLOW)
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">04</div>
+    <div class="page-title">How It <span>Works</span></div>
+  </div>
+
+  <div class="section-title">End-to-End Payment Flow</div>
+
+  <div class="flow" style="margin: 20px 0 28px;">
+    <div class="flow-step">
+      <div class="flow-bubble sky">🌐</div>
+      <div class="flow-label">1. Request</div>
+      <div class="flow-sub">User calls dApp API endpoint</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-bubble violet">402</div>
+      <div class="flow-label">2. Challenge</div>
+      <div class="flow-sub">dApp returns HTTP 402 + USDC amount</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-bubble green">✍</div>
+      <div class="flow-label">3. Sign</div>
+      <div class="flow-sub">EIP-712 off-chain signature (no gas)</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-bubble yellow">📡</div>
+      <div class="flow-label">4. Broadcast</div>
+      <div class="flow-sub">Facilitator sends tx, pays gas</div>
+    </div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-step">
+      <div class="flow-bubble sky">✅</div>
+      <div class="flow-label">5. Confirm</div>
+      <div class="flow-sub">On-chain verified, service fulfilled</div>
+    </div>
+  </div>
+
+  <div class="section-title">x402 Protocol Detail</div>
+  <div class="code-block">
+<span class="cm">// Step 1: Client requests resource</span>
+<span class="hl">GET /api/ai-compute/render-image HTTP/1.1</span>
+<span class="hl">Host: dapp.example.com</span>
+
+<span class="cm">// Step 2: dApp returns payment requirement</span>
+<span class="kw">HTTP/1.1</span> <span class="num">402</span> Payment Required
+<span class="hl">X-Payment-Required: {</span>
+  <span class="str">"scheme"</span><span class="hl">: </span><span class="str">"exact"</span><span class="hl">,</span>
+  <span class="str">"asset"</span><span class="hl">: </span><span class="str">"0x836...USDC"</span><span class="hl">,</span>       <span class="cm">// Base USDC contract</span>
+  <span class="str">"maxAmountRequired"</span><span class="hl">: </span><span class="str">"2000000"</span><span class="hl">,</span>  <span class="cm">// $2.00 (6 decimals)</span>
+  <span class="str">"payTo"</span><span class="hl">: </span><span class="str">"0x742..."</span><span class="hl">,</span>           <span class="cm">// dApp's recipient wallet</span>
+  <span class="str">"network"</span><span class="hl">: </span><span class="str">"base"</span>
+<span class="hl">}</span>
+
+<span class="cm">// Step 3: Client builds EIP-3009 authorization (off-chain, zero gas)</span>
+<span class="kw">const</span> <span class="fn">authorization</span> = {
+  <span class="hl">from: corporateSafeAddress,</span>
+  <span class="hl">to: dappRecipient,</span>
+  <span class="hl">value: 2_000_000n,</span>
+  <span class="hl">validAfter: 0n,</span>
+  <span class="hl">validBefore: deadline,</span>
+  <span class="hl">nonce: crypto.randomUUID()</span>   <span class="cm">// replay protection</span>
+}
+
+<span class="cm">// Step 4: POST signed auth to PayRoute facilitator</span>
+<span class="hl">POST /api/x402/facilitate  →  { txHash: "0xabc..." }</span>
+  </div>
+
+  <div class="section-title" style="margin-top:16px;">Policy Enforcement (PaymentRouter.sol)</div>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-title">🕐 Daily Spending Limits</div>
+      <div class="card-body">Per-dApp daily budget resets at UTC midnight. PaymentRouter tracks cumulative spend and rejects transactions that exceed the corporate-configured cap.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔑 Approval Thresholds</div>
+      <div class="card-body">Small payments (below threshold) execute instantly with one delegate signature. Large payments require Safe multisig quorum before broadcasting.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 4 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 6 — ARCHITECTURE
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">05</div>
+    <div class="page-title">System <span>Architecture</span></div>
+  </div>
+
+  <div class="section-title">Layer Stack</div>
+
+  <div class="arch-layer" style="border-left: 4px solid #38bdf8;">
+    <div class="arch-label">Application</div>
+    <div class="arch-items">
+      <div class="arch-item">Next.js 15 (App Router)</div>
+      <div class="arch-item">React 19</div>
+      <div class="arch-item">TypeScript 5.7</div>
+      <div class="arch-item">Tailwind CSS</div>
+      <div class="arch-item">Framer Motion</div>
+      <div class="arch-item">Recharts</div>
+    </div>
+  </div>
+
+  <div class="arch-layer" style="border-left: 4px solid #a78bfa;">
+    <div class="arch-label">Web3 Client</div>
+    <div class="arch-items">
+      <div class="arch-item">wagmi v2</div>
+      <div class="arch-item">viem 2.21</div>
+      <div class="arch-item">RainbowKit 2.2</div>
+      <div class="arch-item">Safe Protocol Kit</div>
+      <div class="arch-item">Safe API Kit</div>
+      <div class="arch-item">TanStack Query</div>
+    </div>
+  </div>
+
+  <div class="arch-layer" style="border-left: 4px solid #34d399;">
+    <div class="arch-label">API Layer</div>
+    <div class="arch-items">
+      <div class="arch-item">POST /api/x402/require</div>
+      <div class="arch-item">POST /api/x402/facilitate</div>
+      <div class="arch-item">GET /api/agent/register</div>
+      <div class="arch-item">GET /api/safe/pending</div>
+    </div>
+  </div>
+
+  <div class="arch-layer" style="border-left: 4px solid #fbbf24;">
+    <div class="arch-label">Blockchain</div>
+    <div class="arch-items">
+      <div class="arch-item">PaymentRouter.sol</div>
+      <div class="arch-item">CorporateAgent.sol (ERC-8004)</div>
+      <div class="arch-item">CorporateVault.sol</div>
+      <div class="arch-item">USDC (EIP-3009)</div>
+      <div class="arch-item">Safe Multisig</div>
+    </div>
+  </div>
+
+  <div class="arch-layer" style="border-left: 4px solid #f87171;">
+    <div class="arch-label">Network</div>
+    <div class="arch-items">
+      <div class="arch-item">Base Sepolia (testnet)</div>
+      <div class="arch-item">Base Mainnet</div>
+      <div class="arch-item">Arbitrum One</div>
+      <div class="arch-item">Ethereum Mainnet</div>
+      <div class="arch-item">Coinbase Facilitator</div>
+    </div>
+  </div>
+
+  <div class="section-title" style="margin-top:24px;">Data Flow Diagram</div>
+  <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:20px; font-size:12.5px; line-height:1.9; color:#334155; font-family:'JetBrains Mono',monospace;">
+    [Employee Browser]<br>
+    &nbsp;&nbsp;&nbsp;│ wagmi + RainbowKit (wallet connect)<br>
+    &nbsp;&nbsp;&nbsp;↓<br>
+    [PayRoute Next.js Frontend]<br>
+    &nbsp;&nbsp;&nbsp;│ x402Fetch() intercepts HTTP 402<br>
+    &nbsp;&nbsp;&nbsp;│ EIP-712 signature built locally<br>
+    &nbsp;&nbsp;&nbsp;↓<br>
+    [POST /api/x402/facilitate]<br>
+    &nbsp;&nbsp;&nbsp;│ x402-broadcaster.ts validates signature<br>
+    &nbsp;&nbsp;&nbsp;│ walletClient.writeContract() via viem<br>
+    &nbsp;&nbsp;&nbsp;↓<br>
+    [PaymentRouter.sol on Base]<br>
+    &nbsp;&nbsp;&nbsp;│ Policy check: daily limit, per-tx limit, delegate auth<br>
+    &nbsp;&nbsp;&nbsp;│ USDC.transferWithAuthorization()<br>
+    &nbsp;&nbsp;&nbsp;│ emit PaymentRouted(agentId, dappId, amount, txHash)<br>
+    &nbsp;&nbsp;&nbsp;↓<br>
+    [dApp Service] ← receives USDC, fulfills request<br>
+    [Base Explorer] ← permanent public audit record
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 5 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 7 — SMART CONTRACTS
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">06</div>
+    <div class="page-title">Smart <span>Contracts</span></div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Contract</th>
+        <th>Standard</th>
+        <th>Responsibility</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>PaymentRouter.sol</strong></td>
+        <td><span class="tag sky">EIP-3009</span></td>
+        <td>Routes gasless USDC payments. Enforces daily/per-tx limits. Tracks nonces. Emits audit events.</td>
+        <td><span class="tag green">Deployed</span></td>
+      </tr>
+      <tr>
+        <td><strong>CorporateAgent.sol</strong></td>
+        <td><span class="tag violet">ERC-8004</span></td>
+        <td>On-chain corporate identity registry. Manages employee delegates. Tracks reputation score. Integrates EigenCloud verifier.</td>
+        <td><span class="tag green">Deployed</span></td>
+      </tr>
+      <tr>
+        <td><strong>CorporateVault.sol</strong></td>
+        <td><span class="tag yellow">Safe</span></td>
+        <td>Manages USDC treasury balances. Interfaces with Safe multisig for large transfer approvals.</td>
+        <td><span class="tag green">Deployed</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-title" style="margin-top:24px;">PaymentRouter.sol — Key Functions</div>
+  <div class="code-block">
+<span class="cm">// Route a gasless payment from corporate wallet to dApp</span>
+<span class="kw">function</span> <span class="fn">routePayment</span>(
+    <span class="hl">address agent,        </span><span class="cm">// ERC-8004 corporate agent</span>
+    <span class="hl">bytes32 dappId,       </span><span class="cm">// target dApp identifier</span>
+    <span class="hl">uint256 amount,       </span><span class="cm">// USDC amount (6 decimals)</span>
+    <span class="hl">Authorization auth,   </span><span class="cm">// EIP-3009 signed authorization</span>
+    <span class="hl">bytes signature       </span><span class="cm">// delegate or Safe signature</span>
+) <span class="kw">external</span> {
+    <span class="cm">// 1. Verify delegate is authorized for this agent</span>
+    <span class="fn">require</span>(agentRegistry.isDelegate(agent, msg.sender));
+
+    <span class="cm">// 2. Enforce policy limits</span>
+    <span class="fn">require</span>(amount &lt;= perTxLimit[agent][dappId]);
+    <span class="fn">require</span>(dailySpent[agent][dappId] + amount &lt;= dailyLimit[agent][dappId]);
+
+    <span class="cm">// 3. Execute gasless USDC transfer</span>
+    <span class="fn">USDC.transferWithAuthorization</span>(auth.from, auth.to, amount, ...);
+
+    <span class="cm">// 4. Emit immutable audit event</span>
+    <span class="kw">emit</span> <span class="fn">PaymentRouted</span>(agent, dappId, amount, block.timestamp, msg.sender);
+}
+  </div>
+
+  <div class="section-title" style="margin-top:18px;">ERC-8004 Corporate Identity Schema</div>
+  <div class="card-grid-3">
+    <div class="card">
+      <div class="card-title">🏢 Identity</div>
+      <div class="card-body">Company name, IPFS metadata URI, owner Safe address, registration timestamp, agent type (Corporate/DAO/Individual)</div>
+    </div>
+    <div class="card">
+      <div class="card-title">👥 Delegates</div>
+      <div class="card-body">Authorized employee EOAs who can sign payments on behalf of the corporate Safe. Role-based permissions with revocation.</div>
+    </div>
+    <div class="card">
+      <div class="card-title">⭐ Reputation</div>
+      <div class="card-body">0–10,000 score based on payment success rate, total volume, and task history. Verified by EigenCloud operators.</div>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 6 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 8 — KEY STANDARDS & PROTOCOLS
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">07</div>
+    <div class="page-title">Standards &amp; <span>Protocols</span></div>
+  </div>
+
+  <div class="section-body" style="margin-bottom:20px;">
+    PayRoute is built on established open standards rather than proprietary protocols — ensuring long-term interoperability and vendor independence.
+  </div>
+
+  <div class="card-grid" style="margin-bottom:20px;">
+    <div class="card">
+      <div class="card-title"><span class="inline-badge">x402 v2</span>&nbsp; HTTP Payment Protocol</div>
+      <div class="card-body" style="margin-top:8px;">
+        Extends HTTP 402 "Payment Required" into a machine-readable payment standard. When a dApp resource requires payment, it returns a structured 402 response specifying the token, amount, and recipient. PayRoute's <code>x402Fetch()</code> transparently intercepts these responses, handles payment, and retries the request — all invisible to the application layer.
+        <br><br>
+        <strong>Why it matters:</strong> Any dApp implementing x402 is automatically compatible with PayRoute. Zero integration work on the merchant side.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="inline-badge">EIP-3009</span>&nbsp; TransferWithAuthorization</div>
+      <div class="card-body" style="margin-top:8px;">
+        USDC natively supports off-chain authorization via EIP-3009. A user signs an EIP-712 typed message authorizing a specific USDC transfer. This signature can be submitted on-chain by any third party (the facilitator), who pays the gas — making the transfer completely free for the authorizing user.
+        <br><br>
+        <strong>Why it matters:</strong> Companies hold USDC. They should pay in USDC. EIP-3009 makes that possible without ever touching ETH.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="inline-badge">ERC-8004</span>&nbsp; On-Chain Agent Identity</div>
+      <div class="card-body" style="margin-top:8px;">
+        ERC-8004 defines a standard for registering autonomous agents — corporate entities, AI agents, or DAOs — as first-class on-chain identities. Each identity includes owner address, delegates, metadata URI, and a verifiable reputation record.
+        <br><br>
+        <strong>Why it matters:</strong> Without ERC-8004, a wallet address is anonymous. With it, every PayRoute transaction is attributed to a named corporate entity with a verifiable payment history.
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="inline-badge">Safe</span>&nbsp; Multi-Signature Wallet Standard</div>
+      <div class="card-body" style="margin-top:8px;">
+        Safe (formerly Gnosis Safe) is the industry standard for corporate crypto custody. PayRoute integrates directly with the Safe Protocol Kit and Safe Transaction Service API to manage approval queues, collect signatures, and broadcast approved transactions.
+        <br><br>
+        <strong>Why it matters:</strong> Companies already use Safe for treasury management. PayRoute plugs in — no new wallet infrastructure needed.
+      </div>
+    </div>
+  </div>
+
+  <div class="section-title">EigenCloud Integration (Reputation Layer)</div>
+  <div class="highlight-box">
+    <p>EigenCloud is an EigenLayer-based network of verifiable compute operators. PayRoute uses EigenCloud to provide <strong>zero-knowledge attestations</strong> of corporate agent reputation. When a company registers their ERC-8004 identity, an EigenCloud operator can attest to their payment history and business credentials — creating a trust score that other dApps can query on-chain without revealing sensitive business data.</p>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 7 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 9 — TECHNOLOGY STACK
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">08</div>
+    <div class="page-title">Technology <span>Stack</span></div>
+  </div>
+
+  <div class="section-title">Frontend</div>
+  <div style="margin-bottom:16px;">
+    <span class="tech-pill sky">Next.js 15</span>
+    <span class="tech-pill sky">React 19</span>
+    <span class="tech-pill sky">TypeScript 5.7</span>
+    <span class="tech-pill sky">Tailwind CSS 3.4</span>
+    <span class="tech-pill sky">Framer Motion</span>
+    <span class="tech-pill sky">Recharts 2.15</span>
+    <span class="tech-pill sky">Radix UI</span>
+    <span class="tech-pill sky">Zod 3.24</span>
+  </div>
+
+  <div class="section-title">Web3 & Wallet</div>
+  <div style="margin-bottom:16px;">
+    <span class="tech-pill violet">wagmi v2</span>
+    <span class="tech-pill violet">viem 2.21</span>
+    <span class="tech-pill violet">RainbowKit 2.2</span>
+    <span class="tech-pill violet">Safe Protocol Kit</span>
+    <span class="tech-pill violet">Safe API Kit</span>
+    <span class="tech-pill violet">TanStack Query 5.67</span>
+    <span class="tech-pill violet">Coinbase x402 SDK</span>
+  </div>
+
+  <div class="section-title">Smart Contracts</div>
+  <div style="margin-bottom:16px;">
+    <span class="tech-pill green">Solidity ^0.8.26</span>
+    <span class="tech-pill green">Foundry / Forge</span>
+    <span class="tech-pill green">forge-std</span>
+    <span class="tech-pill green">OpenZeppelin</span>
+    <span class="tech-pill green">EIP-3009 USDC</span>
+    <span class="tech-pill green">ERC-8004</span>
+  </div>
+
+  <div class="section-title">Networks & Infrastructure</div>
+  <div style="margin-bottom:20px;">
+    <span class="tech-pill yellow">Base Sepolia</span>
+    <span class="tech-pill yellow">Base Mainnet</span>
+    <span class="tech-pill yellow">Arbitrum One</span>
+    <span class="tech-pill yellow">Alchemy RPC</span>
+    <span class="tech-pill yellow">Coinbase Facilitator</span>
+    <span class="tech-pill yellow">EigenCloud</span>
+  </div>
+
+  <div class="section-title">Key Library Files</div>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>File</th>
+        <th>Purpose</th>
+        <th>Lines</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>lib/x402.ts</code></td>
+        <td>x402 client — intercepts HTTP 402, builds EIP-3009 payloads, EIP-712 signing</td>
+        <td>~180</td>
+      </tr>
+      <tr>
+        <td><code>lib/x402-broadcaster.ts</code></td>
+        <td>Server-side EIP-3009 broadcaster — executes real on-chain transfers via viem</td>
+        <td>~120</td>
+      </tr>
+      <tr>
+        <td><code>lib/erc8004.ts</code></td>
+        <td>Corporate agent registry client — ABI, type definitions, reputation scoring</td>
+        <td>~200</td>
+      </tr>
+      <tr>
+        <td><code>lib/safe.ts</code></td>
+        <td>Safe multisig integration — queue management, signing, broadcast</td>
+        <td>~150</td>
+      </tr>
+      <tr>
+        <td><code>contracts/src/PaymentRouter.sol</code></td>
+        <td>Core payment routing + policy enforcement smart contract</td>
+        <td>~357</td>
+      </tr>
+      <tr>
+        <td><code>contracts/src/CorporateAgent.sol</code></td>
+        <td>ERC-8004 agent registry + reputation tracking</td>
+        <td>~280</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 8 of 9</span>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════════════
+     PAGE 10 — ROADMAP & CONCLUSION
+══════════════════════════════════════════════════ -->
+<div class="page content-page">
+  <div class="page-header">
+    <div class="page-num">09</div>
+    <div class="page-title">Roadmap &amp; <span>Vision</span></div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+    <div>
+      <div class="section-title">Current Milestone (v1.0)</div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#34d399;"></div>
+        <div class="timeline-content">
+          <h4>x402 Gateway API</h4>
+          <p>Fully functional <code>/api/x402/require</code> and <code>/facilitate</code> endpoints running on Base Sepolia. Real on-chain USDC transactions with verified tx hashes.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#34d399;"></div>
+        <div class="timeline-content">
+          <h4>ERC-8004 Identity Framework</h4>
+          <p>CorporateAgent contract deployed. Registration calldata generation via <code>/api/agent/register</code>. Reputation scoring (0–10,000) implemented.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#34d399;"></div>
+        <div class="timeline-content">
+          <h4>Wallet Dashboard</h4>
+          <p>Full RainbowKit wallet connection with multi-chain switching. Payment history, spending analytics, and dApp marketplace UI.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#38bdf8;"></div>
+        <div class="timeline-content">
+          <h4>Safe Multisig Queue UI</h4>
+          <p>Real-time signer status display. Threshold management. Auto-broadcast when quorum reached. Currently integrating Safe Transaction Service API.</p>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Upcoming (v2.0)</div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#a78bfa;"></div>
+        <div class="timeline-content">
+          <h4>AI Agent Marketplace</h4>
+          <p>Integration of EigenCloud AI agents (compute, data, analytics). Single-agent task execution, batch processing, and pipeline mode (chained agent outputs).</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#a78bfa;"></div>
+        <div class="timeline-content">
+          <h4>On-Chain Policy Management</h4>
+          <p>Per-employee spending limits, per-dApp daily budgets, and approval workflows managed entirely on-chain via PaymentRouter admin functions.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#a78bfa;"></div>
+        <div class="timeline-content">
+          <h4>Finance Export & Compliance</h4>
+          <p>CSV/PDF spending reports per employee, per dApp, per time period. Cryptographically verifiable with on-chain event references.</p>
+        </div>
+      </div>
+
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:#fbbf24;"></div>
+        <div class="timeline-content">
+          <h4>Base Mainnet Launch</h4>
+          <p>Production deployment with real USDC. EigenCloud reputation oracle live. Full enterprise onboarding with Safe integration guide.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="highlight-box" style="margin-top:24px;">
+    <p style="font-size:15px; font-weight:600; color:#0f172a; text-align:center; line-height:1.8;">
+      PayRoute's vision is to become the <strong>Stripe of Web3</strong> for enterprise —<br>
+      where any company can consume any decentralized service<br>
+      with the same ease as a corporate credit card,<br>
+      but with the transparency and immutability of a blockchain audit trail.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>PayRoute · Enterprise dApp Payment Gateway</span>
+    <span>Page 9 of 9</span>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,9 +1,9 @@
-"use client";
+import { getDashboardData } from "@/lib/stellar/server";
+import { Dashboard } from "./dashboard";
 
-import dynamic from "next/dynamic";
+export const dynamic = "force-dynamic";
 
-const DashboardClient = dynamic(() => import("./dashboard-client"), { ssr: false });
-
-export default function Page() {
-  return <DashboardClient />;
+export default async function Page() {
+  const initial = await getDashboardData();
+  return <Dashboard initial={initial} />;
 }

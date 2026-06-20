@@ -33,6 +33,7 @@ contract Deploy is Script {
         usdcByChain[8453]     = 0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913; // Base
         usdcByChain[42161]    = 0xaf88d065e77c8cC2239327C5EDb3A432268e5831; // Arbitrum
         usdcByChain[11155111] = 0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238; // Sepolia USDC
+        usdcByChain[84532]    = 0x036CbD53842c5426634e7929541eC2318f3dCF7e; // Base Sepolia USDC
     }
 
     function run() external {
@@ -118,7 +119,7 @@ contract Deploy is Script {
         ));
 
         vm.writeFile(
-            string(abi.encodePacked("deployments/", vm.toString(block.chainid), ".json")),
+            string(abi.encodePacked("./deployments/", vm.toString(block.chainid), ".json")),
             json
         );
 
@@ -130,10 +131,8 @@ contract Deploy is Script {
         if (block.chainid == 8453)     return "base";
         if (block.chainid == 42161)    return "arbitrum";
         if (block.chainid == 11155111) return "sepolia";
+        if (block.chainid == 84532)    return "base-sepolia";
         return "unknown";
     }
 
-    function makeAddr(string memory name) internal pure returns (address) {
-        return address(uint160(uint256(keccak256(bytes(name)))));
-    }
 }

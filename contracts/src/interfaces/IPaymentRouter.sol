@@ -38,7 +38,7 @@ interface IPaymentRouter {
         uint256          amount;     // Amount in token's decimals
         address          recipient;  // dApp / service payee
         bytes32          dappId;     // Registered dApp identifier
-        bytes32          reference;  // Invoice / session reference
+        bytes32          payRef;     // Invoice / session reference
         TransferAuth     auth;       // Pre-signed EIP-3009 authorization
         bytes            agentSig;   // ERC-8004 agent's signature
     }
@@ -53,7 +53,7 @@ interface IPaymentRouter {
         address indexed recipient,
         address token,
         uint256 amount,
-        bytes32 reference
+        bytes32 payRef
     );
     event DAppRegistered(bytes32 indexed dappId, address dapp, string name);
     event DAppUpdated(bytes32 indexed dappId);

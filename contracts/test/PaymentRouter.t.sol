@@ -141,7 +141,7 @@ contract PaymentRouterTest is Test {
         IPaymentRouter.PaymentRequest memory req = _buildPaymentRequest(
             amount, nonce, block.timestamp - 1, block.timestamp + 3600
         );
-        req.reference = ref;
+        req.payRef = ref;
 
         vm.expectEmit(true, true, true, false);
         emit IPaymentRouter.PaymentRouted(dappId, safe, recipient, address(usdc), amount, ref);
@@ -213,7 +213,7 @@ contract PaymentRouterTest is Test {
         });
         IPaymentRouter.PaymentRequest memory req = IPaymentRouter.PaymentRequest({
             token: address(usdc), amount: 10 * 1e6, recipient: recipient,
-            dappId: dappId, reference: bytes32(0), auth: auth, agentSig: new bytes(65)
+            dappId: dappId, payRef: bytes32(0), auth: auth, agentSig: new bytes(65)
         });
 
         vm.prank(rogue);
@@ -347,7 +347,7 @@ contract PaymentRouterTest is Test {
             amount:    amount,
             recipient: _recipient,
             dappId:    _dappId,
-            reference: bytes32(0),
+            payRef: bytes32(0),
             auth:      auth,
             agentSig:  abi.encodePacked(r2, s2, v2)
         });

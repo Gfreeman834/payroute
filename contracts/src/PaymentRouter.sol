@@ -202,7 +202,7 @@ contract PaymentRouter is IPaymentRouter, ReentrancyGuard {
         _enforceSpendingLimits(req.dappId, req.auth.from, req.amount, policy);
 
         paymentId = keccak256(
-            abi.encodePacked(req.auth.from, req.dappId, req.reference, block.timestamp, nonces[req.auth.from])
+            abi.encodePacked(req.auth.from, req.dappId, req.payRef, block.timestamp, nonces[req.auth.from])
         );
 
         // 4. If approval required → park and emit event
@@ -229,8 +229,9 @@ contract PaymentRouter is IPaymentRouter, ReentrancyGuard {
         DAppPolicy storage policy = _dapps[req.dappId];
         _approvals[paymentId] = true;
 
-        _executeTransfer(req, paymentId, policy);
+        PaymentRequest memory memReq = req;
         delete _pendingPayments[paymentId];
+        _executeTransfer(memReq, paymentId, policy);
     }
 
     /// @inheritdoc IPaymentRouter
@@ -257,7 +258,7 @@ contract PaymentRouter is IPaymentRouter, ReentrancyGuard {
                 req.amount,
                 req.recipient,
                 req.dappId,
-                req.reference,
+                req.payRef,
                 nonces[req.auth.from],
                 deadline
             )
@@ -297,36 +298,6 @@ contract PaymentRouter is IPaymentRouter, ReentrancyGuard {
     }
 
     function _executeTransfer(
-        PaymentRequest storage req,
-        bytes32 paymentId,
-        DAppPolicy storage policy
-    ) internal {
-        // Execute EIP-3009 gasless transfer
-        // The `from` pre-signed the TransferWithAuthorization off-chain
-        IEIP3009(req.token).transferWithAuthorization(
-            req.auth.from,
-            req.recipient,
-            req.auth.value,
-            req.auth.validAfter,
-            req.auth.validBefore,
-            req.auth.nonce,
-            req.auth.v,
-            req.auth.r,
-            req.auth.s
-        );
-
-        emit PaymentRouted(
-            req.dappId,
-            req.auth.from,
-            req.recipient,
-            req.token,
-            req.amount,
-            req.reference
-        );
-    }
-
-    // Memory version for approvePayment
-    function _executeTransfer(
         PaymentRequest memory req,
         bytes32 paymentId,
         DAppPolicy storage policy
@@ -349,7 +320,7 @@ contract PaymentRouter is IPaymentRouter, ReentrancyGuard {
             req.recipient,
             req.token,
             req.amount,
-            req.reference
+            req.payRef
         );
     }
 
